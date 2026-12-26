@@ -825,6 +825,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="add-btn stopwatch-btn-secondary" id="roomMicToggleBtn">Mikrofonu aç</button>
           <button type="button" class="add-btn stopwatch-btn-danger" id="leaveRoomBtn">Odadan ayrıl</button>
+          <button type="button" class="add-btn stopwatch-btn-secondary" id="adminOdaKapatBtn" style="display:none">Odayı kapat</button>
         </div>
       </div>
 
@@ -1288,7 +1289,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   let studyEntries = []; // {id, date, hours}
   let examEntries  = []; // {id, date, type, net, subjects?}
-  let adminler = new Set(), engelliyim = false, odaMesajlari = [], unsubEngel = null;
+  let adminler = new Set(), engelliyim = false, odaMesajlari = [], unsubEngel = null, unsubAdmin = null;
   let hedef = {};        // {bolum, diploma, yerlesti}: seçilen hedef
   let profile = null;    // {name, avatar, studyGoal, tytGoal, aytGoal, aytTrack, points}
 
@@ -4611,11 +4612,13 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function startAdminSync(){
     stopAdminSync();
     const uid = currentUid;
-    db.collection('admins').get().then(qs => {
+    unsubAdmin = db.collection('admins').onSnapshot(qs => {
       if(uid !== currentUid) return;
-      adminler = new Set(qs.docs.map(d => d.id));
-      if(adminler.size) adminCiz();
-    }).catch(()=>{});
+      const yeni = qs.docs.map(d => d.id);
+      if(yeni.length === adminler.size && yeni.every(id => adminler.has(id))) return;
+      adminler = new Set(yeni);
+      adminCiz();
+    }, ()=>{});
     unsubEngel = db.collection('banned').doc(uid).onSnapshot(snap => {
       if(snap.exists === engelliyim) return;
       engelliyim = snap.exists;
@@ -4632,11 +4635,13 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   }
   function stopAdminSync(){
     if(unsubEngel){ unsubEngel(); unsubEngel = null; }
+    if(unsubAdmin){ unsubAdmin(); unsubAdmin = null; }
     adminler = new Set(); engelliyim = false;
   }
   function adminCiz(){
     renderChat(); renderRoomChat(odaMesajlari); renderLeaderboard(); renderRoomsList(allRooms);
     renderActiveRoomMembers(activeRoomMembers); renderSelfProfile2();
+    if(currentRoomId && currentRoomData) syncActiveRoomUi(currentRoomData);
   }
 
   // Geri alınamayan işlemlerden önce sorulan küçük pencere
@@ -5036,6 +5041,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       ownerNote.textContent = 'Oda sahibi belirleniyor…';
     }
     document.getElementById('ownerControlsBar').style.display = isRoomOwner ? 'block' : 'none';
+    document.getElementById('adminOdaKapatBtn').style.display = adminim() ? '' : 'none';
     document.getElementById('toggleRoomTextChat').checked = !!roomData.textEnabled;
     document.getElementById('toggleRoomVoiceChat').checked = !!roomData.voiceEnabled;
     document.getElementById('roomChatSection').style.display = roomData.textEnabled ? 'block' : 'none';
@@ -5202,6 +5208,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   }
 
   document.getElementById('leaveRoomBtn').addEventListener('click', () => leaveCurrentRoom());
+  document.getElementById('adminOdaKapatBtn').addEventListener('click', () => adminOdaKapat(currentRoomId));
 
   function renderActiveRoomMembers(members){
     const wrap = document.getElementById('activeRoomMembersList');
