@@ -219,7 +219,7 @@ body[data-tab=calisma] .bottom-social-nav{border-top-color:var(--paper)}
 .stopwatch-status{font-size:15px;font-weight:800;display:inline}
 .stopwatch-context-line{display:inline;font-size:14px;margin-left:8px;opacity:.86}
 .stopwatch-time{font-family:var(--pati);font-size:min(98px,23.2vw);line-height:.95;white-space:nowrap;margin:6px 0 10px;font-variant-numeric:tabular-nums}
-.stopwatch-pause-time{font-size:15px;font-weight:700;margin-bottom:10px}
+.stopwatch-pause-time{display:inline;font-size:15px;font-weight:700;margin-left:8px;font-variant-numeric:tabular-nums}
 .stopwatch-btns{display:flex;gap:10px}.stopwatch-btns .add-btn{flex:1.5;min-height:56px;font-size:27px;border-color:var(--or)}
 .stopwatch-btn-danger.add-btn{background:var(--ink);color:var(--paper);border-color:var(--paper)!important;flex:1}
 .room-active-view .stopwatch-btn-danger.add-btn{border-color:var(--ink)!important}
@@ -275,20 +275,29 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 .net2-history-item.expanded [data-exam-expand]{transform:rotate(180deg)}
 .net-subsection-label{display:none}
 /* hedef */
-.hedef{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:12px}
-.street{position:relative;overflow:hidden;padding:0!important}.street .cap,.sky .cap{position:absolute;z-index:2;left:10px;top:10px}.hsol,.lsol{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.hedef .street{height:400px}.street .bg{position:absolute;inset:0;width:100%;height:100%}
-.gaprow{margin-top:12px}.gaprow .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;margin-bottom:5px}
-.gapbar{position:relative;height:18px;border-bottom:2px solid var(--ink)}
-.gapbar i,.gapbar u{position:absolute;top:0;height:15px;left:0}.gapbar i{background:var(--ink);clip-path:polygon(0 0,calc(100% - 3px) 0,100% 50%,calc(100% - 4px) 100%,0 100%)}
-.gapbar u{background:var(--or) radial-gradient(circle,var(--ink) 1.1px,transparent 1.4px) 0 0/6px 6px}
-.gaprow small{font-size:13px;font-weight:600}
-.two2{display:grid;gap:12px}
-/* sihirbaz */
-#tab-sihirbaz .ic-wizard-layout{display:flex;flex-direction:column;gap:12px}
-#wizardResultWrap{order:-1;min-width:0}
-.wizpn>svg{max-height:440px}.wiz-msg{margin-top:10px}.wiz-types{display:flex;border:3px solid var(--ink);margin-bottom:10px}.wiz-types button{flex:1;min-height:46px;border:0;background:none;font:400 21px/1 var(--pati)}.wiz-types [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.hdf{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.hdf-sol{display:grid;gap:10px;min-width:0}.hdf-sag{min-width:0}
+.street{position:relative;overflow:hidden;padding:0!important}.street .cap,.sky .cap{position:absolute;z-index:2;left:10px;top:10px}.lsol{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.street .bg{position:absolute;inset:0;width:100%;height:100%}
+.hdf .street{display:block;width:100%;height:min(256px,33vh);min-height:226px}
+.hdf .pair .sl{cursor:pointer}.hdf .n.dar{font-size:min(41px,10.2vw);padding:3px 0}.street .cap.uzun{max-width:46%;text-align:left;line-height:1.3}.cap.uzun b,.cap.uzun u{display:block}.hdf .d u{text-underline-offset:3px}
+.hdf .wiz-types{margin:0}.wiz-types small{font:700 13px/1 Manrope,sans-serif;margin-left:5px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 66px 44px;align-items:center;gap:0 4px;padding:6px 0 0}
+.had b{display:block;font-size:15px;line-height:1.2}.had small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}
+.hrow button{height:44px;border:2.5px solid var(--ink);background:none;font:400 27px/1 var(--pati);padding:0}.hrow button:active{background:var(--or)}
+.hrow input{width:100%;min-height:44px!important;height:44px;border:0!important;background:none!important;padding:0!important;text-align:center;font:400 25px/1 var(--pati)!important}.hrow input[aria-invalid=true]{background:var(--or)!important}
+.hbar{grid-column:1/-1;position:relative;height:9px;margin-top:4px;border-bottom:2px solid var(--ink)}
+.hbar i,.hbar u{position:absolute;top:0;left:0;height:7px;transition:width .2s,left .2s}.hbar i{background:var(--ink)}
+.hbar u{background:var(--or) radial-gradient(circle,var(--ink) 1px,transparent 1.3px) 0 0/5px 5px}
+.hdf-alt{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px}.hdf-alt p{font-size:13px;color:var(--muted)}.hdf-alt p:empty{display:none}
+.hdf-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hdf-x{width:44px;height:44px;border:0;background:none;font-size:21px;margin-right:-8px}
+.hdf-pick{display:flex;flex-direction:column;height:min(720px,calc(100dvh - 28px));overflow:hidden!important}.hdf-pick .wiz-types button{font-size:18px}
+.hdf-lead{font-size:13px;font-weight:700;margin:10px 0 2px}#hedefList{flex:1;min-height:0;overflow-y:auto}
+.brow{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:2px solid var(--ink);background:none;padding:9px 2px;min-height:54px;color:var(--ink)}.brow span{flex:1;min-width:0}
+.brow b{display:block;font-size:14.5px;line-height:1.25}.brow small{display:block;font-size:13px;color:var(--muted)}.brow em{font:400 21px/1 var(--pati)}.brow[aria-current]{background:var(--or)}
+@media(hover:hover){.brow:not([aria-current]):hover{background:var(--cream)}}
+.wiz-options.tek{grid-template-columns:1fr}.tiles .tile:first-child{grid-column:1/-1}.tiles .tile:first-child>svg{height:150px}
+.wiz-types{display:flex;border:3px solid var(--ink);margin-bottom:10px}.wiz-types button{flex:1;min-height:46px;border:0;background:none;font:400 21px/1 var(--pati);color:var(--ink)}.wiz-types [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px;border:2.5px solid var(--ink)}
-.years div{padding:8px 2px 9px 8px;border-left:2.5px solid var(--ink)}.years div:first-child{border-left:0;background:var(--or)}
+.years>*{padding:8px 2px 9px 8px;border:0;border-left:2.5px solid var(--ink);background:none;color:var(--ink);text-align:left;min-width:0}.years>:first-child{border-left:0}.years .on,.years [aria-pressed=true]{background:var(--or)}
 .years span,.years small{display:block;font-size:13px;font-weight:700}.years small{font-size:12px;font-weight:600}.years b{font:400 min(25px,6.3vw)/1.1 var(--pati)}
 .wiz-p{font-size:14px;font-weight:700;margin-top:11px}
 .wiz-form.pn{padding-top:12px}.wiz-fill{margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}.wiz-fill label,.wiz-note{grid-column:1/-1}.wiz-note:empty{display:none}
@@ -478,8 +487,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 .stopwatch-btns .add-btn{flex:0 1 240px}.stopwatch-card-actions .glass-icon-btn{flex:0 1 240px}
 .net2-shell{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.net2-hero-grid{grid-row:1/3}.net2-shell>#icExamAddCard{grid-column:2}.net2-shell>.ic-exam-history{grid-column:1}.net2-shell>#derslerSection{grid-column:2}
 .entry-form{grid-template-columns:repeat(3,1fr)}.entry-form .field:first-child{grid-column:auto}
-.hedef{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.hedef .street{height:470px}
-#tab-sihirbaz .ic-wizard-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.years b{font-size:27px}
+.hdf{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}.hdf .street{height:480px}
 .liderlik{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.podium{height:440px}
 #tab-sohbet>section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.osag .chat-messages{height:520px;max-height:none}
 .social2-grid{grid-template-columns:1fr 1.5fr}.social2-shell{max-width:980px;margin:0 auto}.telpn>svg{max-width:560px}
@@ -578,9 +586,9 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         <div class="stopwatch-box">
           <div class="stopwatch-status" id="stopwatchStatusLabel">Hazır</div>
           <div class="stopwatch-context-line" id="stopwatchContextLine">Lambayı yakmak için başlat.</div>
+          <div class="stopwatch-pause-time" id="stopwatchPauseDuration" style="display:none"></div>
           <div class="pomodoro-running-meta" id="pomodoroRunningMeta"></div>
           <div class="stopwatch-time" id="stopwatchTimeDisplay">00:00:00</div>
-          <div class="stopwatch-pause-time" id="stopwatchPauseDuration">Mola: 00:00:00</div>
           <div class="stopwatch-btns">
             <button type="button" class="add-btn" id="stopwatchStartBtn">Başlat</button>
             <button type="button" class="add-btn stopwatch-btn-secondary" id="stopwatchPauseBtn" style="display:none">Mola ver</button>
@@ -745,57 +753,25 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   </div>
 
   <div class="tab-panel" id="tab-hedef" style="display:none">
-    <header class="pg"><h1>Hedef</h1></header>
-    <div class="field"><label for="targetSelect">Hedef bölümün</label><select id="targetSelect"></select></div>
-    <div id="targetResultWrap" aria-live="polite"></div>
-
-    <div class="disclaimer">
-      Hedef netleri YÖK Atlas ve hazırlık kaynaklarından derlenmiş <b>yaklaşık, örnek</b> rakamlardır. Gerçek netler yıla ve üniversiteye göre değişir, kesin bilgi için YÖK Atlas'a bak.
+    <header class="pg"><h1>Hedef</h1><button type="button" class="glass-icon-btn" id="openNetModalBtn">Netlerimi doldur</button></header>
+    <div class="hdf">
+      <div class="hdf-sol" id="targetResultWrap"></div>
+      <div class="hdf-sag">
+        <div class="wiz-types" role="group" aria-label="Sınav" id="hedefSeg"></div>
+        <div id="hedefRows"></div>
+        <div class="hdf-alt"><p id="hedefNote" role="status"></p><button type="button" class="wiz-link" id="hedefResetBtn" hidden>Son denememe dön</button></div>
+        <details class="ic-streak-details" id="hedefYears"><summary>Yılı değiştir, hesabı gör</summary><div id="hedefYearsBody"></div>
+          <p class="sub">Hesap, YÖK Atlas'ta yayımlanan yerleşen aday netlerinden çıkarılan yıllık katsayılara ve ÖSYM'nin 2023–2026 resmî puan dağılımlarına dayanır. Geçmiş yıllar için gerçeğe çok yakındır; ilk 1.000'de sapma artabilir. Gireceğin sınavın zorluğu ve aday sayısı farklı olacağından <b>gelecek sıralaman için kesin sonuç değildir</b>.</p>
+          <p class="sub">Taban sıralamaları ve son yerleşenlerin netleri YÖK Atlas'ın 2026 verisidir.</p>
+        </details>
+      </div>
     </div>
-  </div>
-
-  <div class="tab-panel" id="tab-sihirbaz" style="display:none">
-    <header class="pg"><button type="button" class="back" onclick="switchTab('diger')" aria-label="Diğer menüsüne dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M14 4 6 12l8 8M6 12h15"/></svg></button><h1>Sihirbaz</h1></header>
-  <section>
-    <div class="ic-wizard-layout">
-      <div class="wiz-form pn">
-    <div class="wiz-fill">
-      <label for="wizFill">Netleri doldur</label>
-      <select id="wizFill">
-        <option value="last">Son denemem</option>
-        <option value="month">Son ay ortalamam</option>
-        <option value="all">Genel ortalamam</option>
-        <option value="manual">Elle giriş</option>
-      </select>
-      <button type="button" class="wiz-link" id="wizClearBtn">Temizle</button>
-      <p class="wiz-note" id="wizFillNote" role="status"></p>
-    </div>
-
-        <div class="wiz-options">
-          <div class="field">
-            <label for="wizTrack">Alanın</label>
-            <select id="wizTrack">
+    <select id="wizTrack" hidden>
               <option value="say">Sayısal</option>
               <option value="ea">Eşit Ağırlık</option>
               <option value="soz">Sözel</option>
               <option value="dil">Dil</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="wizDiploma">Diploma notu (50–100)</label>
-            <input type="number" id="wizDiploma" min="50" max="100" step="0.01" inputmode="decimal" placeholder="örn. 85">
-          </div>
-          <label class="wiz-check"><input type="checkbox" id="wizPlaced"> Geçen yıl bir programa yerleştim <span>OBP katkısı yarıya düşer</span></label>
-        </div>
-        <div id="wizSubjects"></div>
-      </div>
-      <div id="wizardResultWrap"></div>
-    </div>
-
-    <div class="disclaimer">
-      Hesap, YÖK Atlas'ta yayımlanan yerleşen aday netlerinden çıkarılan yıllık katsayılara ve ÖSYM'nin 2023–2026 resmî puan dağılımlarına dayanır. Geçmiş yıllar için gerçeğe çok yakındır; ilk 1.000'de sapma artabilir. Gireceğin sınavın zorluğu ve aday sayısı farklı olacağından <b>gelecek sıralaman için kesin sonuç değildir</b>.
-    </div>
-  </section>
   </div>
 
   <div class="tab-panel" id="tab-siralama" style="display:none">
@@ -1053,6 +1029,40 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   </div>
 </div>
 
+<div id="hedefPickModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="hedefPickTitle">
+  <div class="modal-box hdf-pick">
+    <div class="hdf-mh"><h3 id="hedefPickTitle">Hedefini seç</h3><button type="button" class="hdf-x" data-kapat aria-label="Kapat">✕</button></div>
+    <div class="wiz-types" id="hedefTrackSeg" role="group" aria-label="Alan"></div>
+    <input type="search" id="hedefSearch" placeholder="Üniversite ya da bölüm ara" aria-label="Üniversite ya da bölüm ara" autocomplete="off">
+    <p class="hdf-lead" id="hedefLead" role="status"></p>
+    <div id="hedefList"></div>
+  </div>
+</div>
+<div id="hedefNetModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="hedefNetTitle">
+  <div class="modal-box">
+    <div class="hdf-mh"><h3 id="hedefNetTitle">Netlerimi doldur</h3><button type="button" class="hdf-x" data-kapat aria-label="Kapat">✕</button></div>
+    <div class="wiz-fill">
+      <label for="wizFill">Hangi denemeden?</label>
+      <select id="wizFill">
+        <option value="last">Son denemem</option>
+        <option value="month">Son ay ortalamam</option>
+        <option value="all">Genel ortalamam</option>
+        <option value="manual">Elle giriş</option>
+      </select>
+      <button type="button" class="wiz-link" id="wizClearBtn">Temizle</button>
+      <p class="wiz-note" id="wizFillNote" role="status"></p>
+    </div>
+        <div class="wiz-options tek">
+          <div class="field">
+            <label for="wizDiploma">Diploma notu (50–100)</label>
+            <input type="number" id="wizDiploma" min="50" max="100" step="0.01" inputmode="decimal" placeholder="örn. 85">
+          </div>
+          <label class="wiz-check"><input type="checkbox" id="wizPlaced"> Geçen yıl bir programa yerleştim <span>OBP katkısı yarıya düşer</span></label>
+        </div>
+    <div id="wizSubjects"></div>
+    <div class="modal-actions"><button type="button" class="add-btn" data-kapat>Tamam</button></div>
+  </div>
+</div>
 <div id="roomPassModal" class="modal-overlay" style="display:none;">
   <div class="modal-box" style="max-width:340px;">
     <h3>Kilitli oda</h3>
@@ -1233,6 +1243,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   let studyEntries = []; // {id, date, hours}
   let examEntries  = []; // {id, date, type, net, subjects?}
+  let hedef = {};        // {bolum, diploma, yerlesti}: seçilen hedef, yalnızca bu cihazda
   let profile = null;    // {name, avatar, studyGoal, tytGoal, aytGoal, aytTrack, points}
 
   const AVATAR_CHOICES = ['🐱','🐈‍⬛','🐈','🦊','🙂','😎','🦉','🐼','🐸','🌟','🚀','📚','🎯','🔥'];
@@ -1267,17 +1278,12 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function setHtml(el, html){ if(el._html === html) return false; el._html = html; el.innerHTML = html; return true; }
   const pageWidth = () => window.innerWidth >= 960 ? Math.min(1240, window.innerWidth - 260) : Math.min(560, window.innerWidth) - 24;
 
-  function goalStreet(targetLabel, netGoal){
-    const clean = targetLabel.replace(/\s*\([^)]*\)$/, ''), parts = clean.split(' — ');
-    const uni = parts[0].replace(/ (Üniversitesi|Fakültesi)$/, ''), dept = (parts[1] || 'Hedef bölüm').replace('Mühendisliği','Müh.').replace('Öğretmenliği','Öğrt.');
-    const poster = ART.poster + txt(75,139,Math.min(21,215/uni.length),escapeHtml(uni)) + txt(75,155,Math.min(12.5,225/dept.length),escapeHtml(dept),'#1a181b','middle','Manrope') + txt(75,183,25,netGoal);
-    return scene('288 0 366 400', `<rect x="-400" y="0" width="1500" height="400" fill="url(#p-sd)" opacity=".55"/><rect x="-900" y="366" width="2600" height="60" fill="#f0e9da"/>${ART.street}<ellipse cx="420" cy="386" rx="92" ry="7" fill="#1a181b"/>${anim('sw', at(poster,467,22,1.24), 560, 30)}${at(ART.back,382,388,.8)}`, 'class="bg" preserveAspectRatio="xMidYMax meet" style="overflow:visible"');
+  const kisaBolum = t => t.replace(/ \([^)]*\)/g,'').replace('Mühendisliği','Müh.').replace('Öğretmenliği','Öğrt.').replace('ve Rehabilitasyon','ve Reh.');
+  function goalStreet(b, box='288 0 366 400'){
+    const uni = b ? b.uni.replace(/ Üniversitesi$/,'') : 'Hedefin', dept = b ? kisaBolum(b.ad) : 'ne olsun?';
+    const poster = ART.poster + txt(75,139,Math.min(21,215/uni.length),escapeHtml(uni)) + txt(75,155,Math.min(14.5,232/dept.length),escapeHtml(dept),'#1a181b','middle','Manrope') + txt(75,183,b?26:23,b?fmtIntTR(b.sira):'Seç');
+    return scene(box, `<rect x="-400" y="0" width="1500" height="400" fill="url(#p-sd)" opacity=".55"/><rect x="-900" y="366" width="2600" height="60" fill="#f0e9da"/>${ART.street}<ellipse cx="420" cy="386" rx="92" ry="7" fill="#1a181b"/>${anim('sw', at(poster,467,22,1.24), 560, 30)}${at(ART.back,382,388,.8)}`, 'class="bg" preserveAspectRatio="xMidYMax meet" style="overflow:visible"');
   }
-  function currentTarget(){
-    const sel = document.getElementById('targetSelect');
-    return TARGETS.find(t => sel && t.id === sel.value) || TARGETS[0];
-  }
-  const sumNets = map => Object.values(map).reduce((s,v) => s+v, 0);
 
   // Kronometre sahnesi: lamba kapalıysa kimse çalışmıyor, açıksa Kıymık masada.
   function renderDeskScene(){
@@ -1348,7 +1354,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function renderMoreMenu(){
     const wrap = document.getElementById('moreTiles');
     if(!wrap) return;
-    const tiles = [['sihirbaz','Sihirbaz','t_ball','or'],['siralama','Liderlik','t_pod','co'],['sohbet','Odalar','t_bina','nb'],['sosyal','Sosyal','t_tel','or'],['profil','Profil','t_boy',''],['ayarlar','Ayarlar','t_ayr','']];
+    const tiles = [['siralama','Liderlik','t_pod','co'],['sohbet','Odalar','t_bina','nb'],['sosyal','Sosyal','t_tel','or'],['profil','Profil','t_boy',''],['ayarlar','Ayarlar','t_ayr','']];
     if(setHtml(wrap, tiles.map(([id,label,art,tone]) => `<button type="button" class="pn tile ${tone}" data-more="${id}">${scene('0 0 178 146', ART[art])}<span>${label}</span>${id==='sosyal' && friendRequests.length ? `<b class="bottom-social-badge" aria-label="${friendRequests.length} arkadaşlık isteği">${friendRequests.length}</b>` : ''}</button>`).join('')))
       wrap.querySelectorAll('[data-more]').forEach(btn => btn.addEventListener('click', () => btn.dataset.more === 'ayarlar' ? document.getElementById('openSettingsBtn').click() : switchTab(btn.dataset.more)));
   }
@@ -1365,12 +1371,6 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     pass.addEventListener('blur', () => stage.classList.remove('kapali'));
   }
   drawFixedScenes();
-  function wizardScene(label, value, note){
-    const wrap = document.getElementById('wizardResultWrap');
-    if(!document.getElementById('wizBall')) wrap.innerHTML = `<div id="wizTypes"></div><div class="pn or art wizpn">${scene('0 0 366 398', ART.wiz + '<g id="wizBall"></g>', 'style="overflow:visible"')}</div><div id="wizBody" aria-live="polite"></div>`;
-    document.getElementById('wizBall').innerHTML = txt(183,264,13,label,'#fff','middle','Manrope') + txt(183,308,value.length>7?36:43,value,'#fff') + txt(183,333,13,note,'#fff','middle','Manrope');
-  }
-
   function emptyStateHtml(msg){
     return '<div class="empty">' + scene('-117 -194 234 206', ART.h_down) + msg + '</div>';
   }
@@ -1665,30 +1665,6 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     light:  { name:'Açık Tema',   bg:'#EEF2F8', panel:'#FFFFFF', panel2:'#E9EFF7', line:'#DBE3ED', text:'#1B2B41', muted:'#586A82', blue:'#356CDE', amber:'#586A82' }
   };
 
-  const TARGETS = [
-    { id:'hacettepe_tip', label:'Hacettepe Üniversitesi — Tıp Fakültesi (Sayısal)', track:'say',
-      tyt:{'Türkçe':33.75,'Sosyal Bilimler':18.75,'Matematik':38.75,'Fen Bilimleri':20},
-      ayt:{'Matematik':37.5,'Fizik':14,'Kimya':13,'Biyoloji':11.75} },
-    { id:'devlet_tip', label:'Ortalama Devlet Tıp Fakültesi (Sayısal)', track:'say',
-      tyt:{'Türkçe':28,'Sosyal Bilimler':15,'Matematik':34,'Fen Bilimleri':15},
-      ayt:{'Matematik':28,'Fizik':10,'Kimya':10,'Biyoloji':10} },
-    { id:'io_hukuk', label:'İstanbul / Ankara Üniversitesi — Hukuk (Eşit Ağırlık)', track:'ea',
-      tyt:{'Türkçe':26,'Sosyal Bilimler':13,'Matematik':26,'Fen Bilimleri':13},
-      ayt:{'Matematik':26,'Edebiyat':16,'Tarih-1':7,'Coğrafya-1':4} },
-    { id:'gsu_hukuk', label:'Galatasaray Üniversitesi — Hukuk (Eşit Ağırlık)', track:'ea',
-      tyt:{'Türkçe':34,'Sosyal Bilimler':16,'Matematik':34,'Fen Bilimleri':16},
-      ayt:{'Matematik':34,'Edebiyat':22,'Tarih-1':9,'Coğrafya-1':6} },
-    { id:'bilgisayar_muh', label:'Orta Sıra Devlet Üniversitesi — Bilgisayar Mühendisliği (Sayısal)', track:'say',
-      tyt:{'Türkçe':24,'Sosyal Bilimler':12,'Matematik':30,'Fen Bilimleri':14},
-      ayt:{'Matematik':32,'Fizik':9,'Kimya':8,'Biyoloji':7} },
-    { id:'tde_ogrt', label:'Devlet Üniversitesi — Türk Dili ve Edebiyatı Öğretmenliği (Sözel)', track:'soz',
-      tyt:{'Türkçe':30,'Sosyal Bilimler':16,'Matematik':14,'Fen Bilimleri':8},
-      ayt:{'Edebiyat':24,'Tarih-1':9,'Coğrafya-1':5,'Tarih-2':8,'Coğrafya-2':6,'Felsefe Grubu':9,'Din Kültürü':5} },
-    { id:'ing_ogrt', label:'Devlet Üniversitesi — İngilizce Öğretmenliği (Dil)', track:'dil',
-      tyt:{'Türkçe':26,'Sosyal Bilimler':14,'Matematik':18,'Fen Bilimleri':10},
-      ayt:{'Yabancı Dil':62} }
-  ];
-
   // ---------- Tab bar ----------
 
   const TABS = [
@@ -1696,7 +1672,6 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     ['calisma', 'Çalışma'],
     ['netler', 'Netler'],
     ['hedef', 'Hedef'],
-    ['sihirbaz', 'Sihirbaz'],
     ['siralama', 'Liderlik'],
     ['sohbet', 'Sohbet/Odalar'],
     ['sosyal', 'Sosyal'],
@@ -1755,7 +1730,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function renderTabBar(){
     const wrap=document.getElementById('tabBar');
     if(!wrap.querySelector('.tab-btn')){
-      const names={ozet:'Özet',calisma:'Çalışma',netler:'Netler',hedef:'Hedef',sihirbaz:'Sihirbaz',siralama:'Liderlik',sohbet:'Odalar',sosyal:'Sosyal',profil:'Profil'};
+      const names={ozet:'Özet',calisma:'Çalışma',netler:'Netler',hedef:'Hedef',siralama:'Liderlik',sohbet:'Odalar',sosyal:'Sosyal',profil:'Profil'};
       wrap.innerHTML=Object.entries(names).map(([id,label])=>`<button type="button" class="tab-btn" id="nav-${id}" data-tab="${id}" role="tab" aria-controls="tab-${id}" aria-selected="false">${icon(label,20)}<span>${label}</span>${id==='sosyal'?'<b id="icSocialBadge" class="ic-nav-badge" hidden></b>':''}</button>`).join('');
       const buttons=[...wrap.querySelectorAll('.tab-btn')];
       buttons.forEach((btn,index)=>{
@@ -1793,7 +1768,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       }
     }
     if(activeTab === 'profil') renderSelfProfile2();
-    if(activeTab === 'sihirbaz') refreshWizard();
+    if(activeTab === 'hedef') refreshWizard();
     if(activeTab === 'sosyal') renderFriendsList();
     document.body.dataset.tab = activeTab;
   }
@@ -2458,11 +2433,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       if(contextLine){
         contextLine.textContent = isUserPaused
           ? 'Kalan süre sabit bekliyor.'
-          : (isWork ? 'Bu çalışma bloğunun bitmesine kalan süre' : 'Sonraki çalışma turuna kalan mola süresi');
+          : (isWork ? 'Bu turun bitmesine kalan süre' : 'Derse dönmene kalan süre');
       }
       if(pomoMeta){
         pomoMeta.classList.add('visible');
-        pomoMeta.innerHTML = `<span class="pomodoro-chip">${pomodoroState.round}. tur / ${pomodoroState.rounds}</span><span class="pomodoro-chip">${isWork ? 'Ders' : 'Mola'}</span>${isUserPaused ? '<span class="pomodoro-chip">Duraklatıldı</span>' : ''}<span class="pomodoro-chip">Toplam çalışma ${fmtHMS(currentStopwatchElapsedMs())}</span>`;
+        pomoMeta.innerHTML = `<span class="pomodoro-chip">${pomodoroState.round}. tur / ${pomodoroState.rounds}</span><span class="pomodoro-chip">${isWork ? 'Ders' : 'Mola'}</span><span class="pomodoro-chip">Toplam çalışma ${fmtHMS(currentStopwatchElapsedMs())}</span>`;
       }
       if(pauseDisplay) pauseDisplay.style.display = 'none';
       if(startBtn) startBtn.style.display = 'none';
@@ -2489,7 +2464,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     } else if(stopwatchStatus === 'paused'){
       statusLabel.textContent = 'Molada';
       statusLabel.classList.add('is-paused');
-      if(contextLine) contextLine.textContent = 'Çalışma süren durdu, molan ayrı sayılıyor.';
+      if(contextLine) contextLine.textContent = '';
     } else {
       statusLabel.textContent = 'Hazır';
       if(contextLine) contextLine.textContent = 'Lambayı yakmak için başlat.';
@@ -2499,7 +2474,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     if(pauseDisplay){
       if(stopwatchStatus === 'paused'){
         const pauseMs = Math.max(0, Date.now() - (Number(stopwatchSegmentStartMs) || Date.now()));
-        pauseDisplay.textContent = 'Moladasın: ' + fmtHMS(pauseMs);
+        pauseDisplay.textContent = fmtHMS(pauseMs);
         pauseDisplay.style.display = '';
       } else {
         pauseDisplay.style.display = 'none';
@@ -2526,7 +2501,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         const pauseDisplay = document.getElementById('stopwatchPauseDuration');
         if(pauseDisplay){
           const pauseMs = Math.max(0, Date.now() - (Number(stopwatchSegmentStartMs) || Date.now()));
-          pauseDisplay.textContent = 'Moladasın: ' + fmtHMS(pauseMs);
+          pauseDisplay.textContent = fmtHMS(pauseMs);
         }
       }
       ozetRefreshTick += 1;
@@ -3681,32 +3656,184 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     });
   }
 
-  // ---------- Target university comparison ----------
+  // ---------- Hedef: seçilen bölümün taban sıralaması ile senin sıralaman ----------
+  // Bölüm verisi (veri/bolumler-*.json) YÖK Atlas'ın 2026 tablosudur ve yalnızca gerekince iner.
+  // Seçilen hedef ve diploma notu bu cihazda saklanır; Firestore'a hiçbir şey yazılmaz.
+  let hedefHesap = null;      // { alan:[yıllar], tyt:[yıllar] } ya da { hata, aciklama }
+  let hedefSinav = 'tyt';     // satırlarda gösterilen sınav: tyt | ayt
+  let hedefYil = 0;           // sıralaman hangi yıla göre: WIZ_YEARS sırası (0 = 2026)
+  const bolumCache = {};      // alan -> [{ kod, uni, sehir, ad, sira, puan, net }]
+  const hedefKey = () => 'yks-hedef-' + currentUid;
 
-  function populateTargetSelect(){
-    const sel = document.getElementById('targetSelect');
-    sel.innerHTML = TARGETS.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+  function loadHedef(){
+    hedef = {};
+    try{ hedef = JSON.parse(localStorage.getItem(hedefKey())) || {}; }catch(e){}
+    if(hedef.bolum && !(hedef.bolum.sira > 0 && Array.isArray(hedef.bolum.net) && WIZ_AYT[hedef.bolum.t])) delete hedef.bolum;
   }
+  function saveHedef(){ try{ localStorage.setItem(hedefKey(), JSON.stringify(hedef)); }catch(e){} }
+
+  function loadBolumler(t){
+    if(!bolumCache[t]) bolumCache[t] = fetch('veri/bolumler-' + t + '.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(d => d.bolum.map(b => ({ t, kod:b[0], uni:d.uni[b[1]][0], sehir:d.uni[b[1]][1] || '', ad:b[2], sira:b[3], puan:b[4], net:b.slice(5) })))
+      .catch(e => { delete bolumCache[t]; throw e; });
+    return bolumCache[t];
+  }
+
+  const hedefTrack = () => document.getElementById('wizTrack').value;
+  const hedefSiram = () => { const y = hedefHesap && hedefHesap.alan && hedefHesap.alan[0]; return y ? (y.yerRank === null ? y.hamRank : y.yerRank) : null; };
+  const aytAdi = t => t === 'dil' ? 'YDT' : 'AYT';
 
   function renderTargetResult(){
-    const target=currentTarget(),wrap=document.getElementById('targetResultWrap');
-    const totals={};
-    const group=(type,map)=>{
-      let sum=0,gotSum=0,known=0;
-      const top=Math.max(...Object.values(map))*1.05;
-      const rows=Object.entries(map).map(([subject,goal])=>{
-        const got=getLatestSubjectNet(type,subject);sum+=goal;if(got!==null){gotSum+=got;known++;}
-        const gap=got===null?null:round2(got-goal),a=Math.max(0,Math.min(100,(got||0)/top*100)),g=goal/top*100;
-        return `<div class="gaprow"><div class="t"><span>${escapeHtml(subject)}</span><span>${got===null?'—':fmtNetValue(got)} / ${fmtNetValue(goal)}</span></div><div class="gapbar">${g>a?`<u style="left:${a}%;width:${(g-a).toFixed(1)}%"></u>`:''}<i style="width:${a}%"></i></div><small>${gap===null?'Henüz ders kaydı yok':gap>=0?(gap?`Hedefin ${fmtNetValue(gap)} net üstünde`:'Tam hedefte'):`${fmtNetValue(-gap)} net kaldı`}</small></div>`;
-      }).join('');
-      totals[type]={sum,gotSum,known};
-      return `<section class="pn"><h2>${type}</h2>${rows}${known>0&&known<Object.keys(map).length?'<p class="sub">Toplam, yalnızca ders kaydı bulunan netlerini içerir.</p>':''}</section>`;
-    };
-    const tables=group('TYT',target.tyt)+group('AYT',target.ayt);
-    const box=(type,side,fill)=>{const t=totals[type],gap=round2(t.sum-t.gotSum);return `<div class="sl ${side}"><span class="in" style="--f:${fill}"><span class="k">${type}, son net</span><span class="n">${t.known?fmtNetValue(t.gotSum):'—'}</span><span class="d">Hedef ${fmtNetValue(t.sum)}</span>${t.known?`<span class="k2">${gap>0?fmtNetValue(gap)+' net kaldı':'Hedefi geçtin'}</span>`:''}</span></div>`;};
-    setHtml(wrap,`<div class="hedef"><div class="hsol"><section class="pn co street" aria-label="Hedefin ${escapeHtml(target.label)}">${goalStreet(target.label,fmtNetValue(totals.TYT.sum+totals.AYT.sum)+' net')}<span class="cap">Hedefin, ${TRACK_NAMES[target.track]}</span></section><div class="pair">${box('TYT','a','var(--paper)')}${box('AYT','b','var(--or)')}</div></div><div class="two2">${tables}<p class="sub">Siyah senin netin, turuncu hedefe kalan kısım.</p></div></div>`);
-    renderProfileCard();
+    const wrap = document.getElementById('targetResultWrap');
+    if(!wrap) return;
+    const t = hedefTrack(), b = hedef.bolum && hedef.bolum.t === t ? hedef.bolum : null;
+    const hesap = hedefHesap || {}, y = hesap.alan && hesap.alan[hedefYil], ben = y ? (y.yerRank === null ? y.hamRank : y.yerRank) : null, yil = WIZ_YEARS[hedefYil], tam = !!(y && y.yerRank !== null);
+    // Sahne: hedef varsa ilan, yoksa kristal küre
+    const kure = ART.wiz + txt(183,264,13,yil + ' ' + TRACK_NAMES[t],'#fff','middle','Manrope') + txt(183,308,ben && fmtIntTR(ben).length > 7 ? 36 : 43,ben ? fmtIntTR(ben) : '?','#fff') + txt(183,333,13,'Hedefini seç','#fff','middle','Manrope');
+    const sahne = b
+      ? `<button type="button" class="pn co street" data-sec aria-label="Hedefin ${escapeHtml(b.uni + ' ' + b.ad)}, taban sıralaması ${fmtIntTR(b.sira)}. Değiştir">${goalStreet(b,'288 8 366 384')}${b.uni.length > 27 || kisaBolum(b.ad).length > 22 ? `<span class="cap uzun"><b>${escapeHtml(b.uni.replace(/ Üniversitesi$/,''))}</b> ${escapeHtml(kisaBolum(b.ad))} <u>Değiştir</u></span>` : '<span class="cap">Hedefi değiştir</span>'}</button>`
+      : `<button type="button" class="pn or street kure" data-sec aria-label="Hedefini seç">${scene('0 0 366 398', kure, 'class="bg" preserveAspectRatio="xMidYMax meet" style="overflow:visible"')}</button>`;
+    const fark = b && tam && hedefYil === 0 ? ben - b.sira : null; // taban 2026'nın, başka yılla çıkarma yapılmaz
+    const sol = `<span class="k">${!ben ? 'Sıralaman' : yil + (tam ? ' sıralaman' : ' ham sıralaman')}</span><span class="n${ben > 99999 ? ' dar' : ''}">${ben ? fmtIntTR(ben) : '—'}</span><span class="d">${ben ? (tam ? 'Diploma notun ' + String(hedef.diploma).replace('.',',') : '<u>Diploma notunu ekle</u>') : escapeHtml(hesap.hata || aytAdi(t) + ' netlerini gir')}</span>`;
+    const sag = b
+      ? `<span class="k">Hedefin, 2026</span><span class="n${b.sira > 99999 ? ' dar' : ''}">${fmtIntTR(b.sira)}</span><span class="d">${fark === null ? 'Taban sıralaması' : fark > 0 ? fmtIntTR(wizRoundRank(fark)) + ' kişi önünde' : 'Geçen yıl girerdin'}</span>`
+      : `<span class="k">Hedefin</span><span class="n">?</span><span class="d"><u>Bölüm seç</u></span>`;
+    setHtml(wrap, `${sahne}<div class="pair"><button type="button" class="sl a" data-net><span class="in">${sol}</span></button><button type="button" class="sl b" data-sec><span class="in" style="--f:${fark !== null && fark <= 0 ? 'var(--co)' : 'var(--or)'}${fark !== null && fark <= 0 ? ';color:#fff' : ''}">${sag}</span></button></div>`);
+    renderHedefRows(b, t);
+    const strip = (rows,rank,score,sec) => `<div class="years">${rows.map((r,i) => { const ic = `<span>${r.year}</span><b>${fmtIntTR(r[rank])}</b><small>${wizFmtScore(r[score])} puan</small>`; return sec ? `<button type="button" data-yil="${i}" aria-pressed="${i===hedefYil}">${ic}</button>` : `<div${i===hedefYil ? ' class="on"' : ''}>${ic}</div>`; }).join('')}</div>`;
+    const rank = tam ? ['yerRank','yer'] : ['hamRank','ham'], tytTam = hesap.tyt && hesap.tyt[0].yerRank !== null;
+    setHtml(document.getElementById('hedefYearsBody'), hesap.tyt
+      ? (hesap.alan ? `<p class="wiz-p">${TRACK_NAMES[t]}, aynı netlerle dört yıl${tam ? '' : ' (OBP hariç)'}</p>${strip(hesap.alan,...rank,true)}<p class="sub">Bir yıla dokun, üstteki sıralaman o yıla göre gözüksün.</p>` : '') + `<p class="wiz-p">TYT, aynı netlerle dört yıl${tytTam ? '' : ' (OBP hariç)'}</p>${strip(hesap.tyt,...(tytTam ? ['yerRank','yer'] : ['hamRank','ham']))}`
+      : `<p class="wiz-p">${escapeHtml(hesap.aciklama || '')}</p>`);
   }
+
+  // Ders satırları: − ve + ile "ya bu neti yapsam?" denenir, sıralama anında değişir.
+  function renderHedefRows(b, t){
+    const subjects = hedefSinav === 'tyt' ? WIZ_TYT : WIZ_AYT[t], off = hedefSinav === 'tyt' ? 0 : 4;
+    const seg = document.getElementById('hedefSeg'), rows = document.getElementById('hedefRows');
+    const toplam = g => (g === 'tyt' ? WIZ_TYT : WIZ_AYT[t]).reduce((s,[n]) => s + (wizParse((wizValues[g+'|'+n] || {}).n) || 0), 0);
+    setHtml(seg, [['tyt','TYT'],['ayt',aytAdi(t)]].map(([k,l]) => `<button type="button" data-sinav="${k}" aria-pressed="${k===hedefSinav}">${l} <small>${fmtNetValue(round2(toplam(k)) || 0)}</small></button>`).join(''));
+    const key = hedefSinav + t;
+    if(rows._key !== key){
+      rows._key = key;
+      rows.innerHTML = subjects.map(([n,max]) => `<div class="hrow" data-key="${hedefSinav}|${n}" data-max="${max}"><div class="had"><b>${shortSubject(n)}</b><small></small></div><button type="button" data-adim="-1" aria-label="${n} netini azalt">−</button><input type="text" inputmode="decimal" autocomplete="off" aria-label="${n} netin"><button type="button" data-adim="1" aria-label="${n} netini artır">+</button><div class="hbar"><i></i><u></u></div></div>`).join('');
+    }
+    rows.querySelectorAll('.hrow').forEach((row,i) => {
+      const max = Number(row.dataset.max), raw = (wizValues[row.dataset.key] || {}).n || '', v = Math.max(0, Math.min(max, wizParse(raw) || 0)), h = b ? b.net[off + i] : null;
+      const inp = row.querySelector('input');
+      if(row.dataset.key !== hedefYazilan) inp.value = raw === '' ? '' : String(raw).replace('.',',');
+      inp.placeholder = '0';
+      inp.setAttribute('aria-invalid', String(raw !== '' && !(wizParse(raw) >= -max/4 && wizParse(raw) <= max)));
+      row.querySelector('.had small').textContent = h === null ? max + ' soru' : v >= h ? 'son giren ' + fmtNetValue(h) + ', geçtin' : 'son giren ' + fmtNetValue(h);
+      row.querySelector('.hbar i').style.width = v / max * 100 + '%';
+      const u = row.querySelector('.hbar u');
+      u.style.left = v / max * 100 + '%'; u.style.width = h !== null && h > v ? (h - v) / max * 100 + '%' : 0;
+    });
+    document.getElementById('hedefNote').textContent = wizSource === 'manual' ? '' : document.getElementById('wizFillNote').textContent;
+    document.getElementById('hedefResetBtn').hidden = wizSource !== 'manual' || !wizHasExams(wizPickExams('last'));
+  }
+
+  let hedefYazilan = '';      // şu an elle yazılan satır; yazarken kutunun içi değiştirilmez
+  function setHedefNet(key, value){
+    wizValues[key] = { n: value };
+    if(wizSource !== 'manual') setWizardSource('manual');
+    renderWizardSubjects();
+  }
+
+  // Bölüm arama
+  const sade = s => s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'})[c]);
+  const UNI_KISA = { itu:'istanbul teknik', odtu:'orta dogu teknik', ytu:'yildiz teknik', ktu:'karadeniz teknik', deu:'dokuz eylul', gsu:'galatasaray', gtu:'gebze teknik', iyte:'izmir yuksek teknoloji', iuc:'cerrahpasa', ebyu:'binali yildirim', pdr:'rehberlik ve psikolojik', bilgisayar:'bilgisayar' };
+  let bolumListe = [];
+  async function renderHedefList(){
+    const t = hedefTrack(), lead = document.getElementById('hedefLead'), list = document.getElementById('hedefList'), q = sade(document.getElementById('hedefSearch').value.trim());
+    setHtml(document.getElementById('hedefTrackSeg'), [['say','Sayısal'],['ea','EA'],['soz','Sözel'],['dil','Dil']].map(([k,l]) => `<button type="button" data-alan="${k}" aria-pressed="${k===t}">${l}</button>`).join(''));
+    if(!list.children.length) lead.textContent = 'Bölümler yükleniyor…';
+    let all;
+    try{ all = await loadBolumler(t); }catch(e){ lead.textContent = 'Bölümler yüklenemedi. İnternetini kontrol edip yeniden dene.'; list.innerHTML = ''; return; }
+    if(t !== hedefTrack() || q !== sade(document.getElementById('hedefSearch').value.trim())) return;
+    const ben = hedefSiram();
+    if(q){
+      const words = q.split(/\s+/).map(w => UNI_KISA[w] || w);
+      const hit = all.filter(b => { const h = b._h || (b._h = sade(b.uni + ' ' + b.sehir + ' ' + b.ad)); return words.every(w => h.includes(w)); });
+      // Şehri değil adı tutanlar önce; kendi içlerinde sıralamaya göre dururlar.
+      const adi = b => words.every(w => (b._a || (b._a = sade(b.uni + ' ' + b.ad))).includes(w)) ? 0 : 1;
+      hit.sort((x,y) => adi(x) - adi(y) || x.sira - y.sira);
+      bolumListe = hit.slice(0,40);
+      lead.textContent = hit.length ? (hit.length > 40 ? hit.length + ' bölüm bulundu, ilk 40 tanesi' : hit.length + ' bölüm bulundu') : 'Bu aramaya uyan bölüm yok. Daha kısa yazmayı dene.';
+    } else {
+      const from = ben ? Math.max(0, all.findIndex(b => b.sira >= ben) - 8) : 0;
+      bolumListe = all.slice(from, from + 30);
+      lead.textContent = ben ? 'Sıralamana yakın bölümler' : 'En yüksek sıralamalı bölümler';
+    }
+    list.innerHTML = bolumListe.map((b,i) => `<button type="button" class="brow" data-i="${i}"${hedef.bolum && hedef.bolum.kod === b.kod ? ' aria-current="true"' : ''}><span><b>${escapeHtml(b.ad)}</b><small>${escapeHtml(b.uni)}${b.sehir ? ', ' + escapeHtml(b.sehir) : ''}</small></span><em>${fmtIntTR(b.sira)}</em></button>`).join('');
+    list.scrollTop = 0;
+  }
+
+  const hedefPick = document.getElementById('hedefPickModal'), hedefNetM = document.getElementById('hedefNetModal');
+  let hedefFocus = null;
+  function openHedefModal(m){ hedefFocus = document.activeElement; m.style.display = 'flex'; }
+  function closeHedefModal(m){
+    m.style.display = 'none';
+    // Alan değiştirilip bölüm seçilmediyse kayıtlı hedefin alanına dön.
+    if(m === hedefPick && hedef.bolum && hedef.bolum.t !== hedefTrack()) setHedefTrack(hedef.bolum.t);
+    if(hedefFocus && hedefFocus.isConnected) hedefFocus.focus({ preventScroll:true });
+  }
+  function setHedefTrack(t){
+    const sel = document.getElementById('wizTrack');
+    if(sel.value === t) return;
+    sel.value = t; sel.dispatchEvent(new Event('change'));
+  }
+  function openHedefPick(){
+    document.getElementById('hedefSearch').value = '';
+    openHedefModal(hedefPick); renderHedefList();
+    if(window.innerWidth >= 960) document.getElementById('hedefSearch').focus();
+  }
+  [hedefPick, hedefNetM].forEach(m => {
+    m.addEventListener('click', ev => { if(ev.target === m || ev.target.closest('[data-kapat]')) closeHedefModal(m); });
+    m.addEventListener('keydown', ev => { if(ev.key === 'Escape') closeHedefModal(m); });
+  });
+  document.getElementById('openNetModalBtn').addEventListener('click', () => openHedefModal(hedefNetM));
+  document.getElementById('targetResultWrap').addEventListener('click', ev => {
+    if(ev.target.closest('[data-sec]')) openHedefPick();
+    else if(ev.target.closest('[data-net]')) openHedefModal(hedefNetM);
+  });
+  document.getElementById('hedefSearch').addEventListener('input', renderHedefList);
+  document.getElementById('hedefTrackSeg').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-alan]');
+    if(btn){ setHedefTrack(btn.dataset.alan); document.getElementById('hedefList').innerHTML = ''; renderHedefList(); }
+  });
+  document.getElementById('hedefList').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-i]');
+    if(!btn) return;
+    const { t, kod, uni, sehir, ad, sira, puan, net } = bolumListe[btn.dataset.i];
+    hedef.bolum = { t, kod, uni, sehir, ad, sira, puan, net };
+    saveHedef(); closeHedefModal(hedefPick); renderTargetResult(); renderProfileCard();
+  });
+  document.getElementById('hedefYearsBody').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-yil]');
+    if(!btn) return;
+    hedefYil = Number(btn.dataset.yil);
+    renderTargetResult();
+    document.querySelector(`#hedefYearsBody [data-yil="${hedefYil}"]`)?.focus({ preventScroll:true });
+  });
+  document.getElementById('hedefSeg').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-sinav]');
+    if(btn){ hedefSinav = btn.dataset.sinav; renderTargetResult(); }
+  });
+  document.getElementById('hedefRows').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-adim]');
+    if(!btn) return;
+    const row = btn.closest('.hrow'), max = Number(row.dataset.max), v = wizParse((wizValues[row.dataset.key] || {}).n) || 0;
+    setHedefNet(row.dataset.key, String(round2(Math.max(0, Math.min(max, v + Number(btn.dataset.adim))))).replace('.',','));
+  });
+  document.getElementById('hedefRows').addEventListener('input', ev => { hedefYazilan = ev.target.closest('.hrow').dataset.key; setHedefNet(hedefYazilan, ev.target.value); hedefYazilan = ''; });
+  document.getElementById('hedefResetBtn').addEventListener('click', () => fillWizard('last'));
+  document.getElementById('wizDiploma').addEventListener('change', ev => {
+    const v = Number(ev.target.value);
+    if(ev.target.value === '') delete hedef.diploma; else if(v >= 50 && v <= 100) hedef.diploma = v; else return;
+    saveHedef(); renderTargetResult();
+  });
+  document.getElementById('wizPlaced').addEventListener('change', ev => { hedef.yerlesti = ev.target.checked; saveHedef(); });
 
   document.getElementById('icExamAddToggle').addEventListener('click', () => {
     const card=document.getElementById('icExamAddCard');
@@ -3785,7 +3912,6 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     renderSubjectChart();
   });
 
-  document.getElementById('targetSelect').addEventListener('change', renderTargetResult);
 
   // ---------- Sıralama Sihirbazı (2023-2026 gerçek verileri) ----------
   // WIZ_COEF: [taban puan, TYT Türkçe, Sosyal, Matematik, Fen, ...alan dersleri]
@@ -3966,7 +4092,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   let wizUid = null;        // hangi hesap için dolduruldu
   let wizValues = {};       // 'tyt|Türkçe' -> { d, y, n } (metin olarak)
-  let wizResultType = null; // gösterilen puan türü: 'tyt' veya alan
+
 
   function wizParse(v){
     const s = String(v == null ? '' : v).trim().replace(',', '.');
@@ -4024,33 +4150,21 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   }
 
   function renderWizardMessage(title, text){
-    wizardScene('Sıralaman', '?', '');
-    document.getElementById('wizTypes').innerHTML = '';
-    document.getElementById('wizBody').innerHTML = `<h2 class="wiz-msg">${title}</h2><p class="wiz-p">${text}</p>`;
+    hedefHesap = { hata: title, aciklama: text };
+    renderTargetResult();
   }
 
   function renderWizardResult(nets, diploma){
     const track = document.getElementById('wizTrack').value;
     const placed = document.getElementById('wizPlaced').checked;
     const calc = type => WIZ_YEARS.map(y => estimateRanking(type, y, nets.tyt, nets.ayt, diploma, placed));
-    const all = { [track]: calc(track), tyt: calc('tyt') };
-    if(!all.tyt[0]){
-      renderWizardMessage('Netlerini gir', 'Puanın hesaplanması için TYT Türkçe veya Matematikten en az 0,5 net gerekir.');
+    const alan = calc(track), tyt = calc('tyt');
+    if(!tyt[0]){
+      renderWizardMessage('Netlerini gir', 'Sıralaman için TYT Türkçe veya Matematikten en az 0,5 net gerekir.');
       return;
     }
-    const type = (wizResultType !== 'tyt' && all[track][0]) ? track : 'tyt';
-    const rows = all[type], latest = rows[0];
-    const rankOf = r => r.yerRank === null ? r.hamRank : r.yerRank;
-    const ranks = rows.map(rankOf), lo = Math.min(...ranks), hi = Math.max(...ranks);
-    const pct = rankOf(latest) / latest.total * 100;
-    const pctText = pct < 0.01 ? '0,01' : pct.toLocaleString('tr-TR', { maximumFractionDigits: pct < 1 ? 2 : 1 });
-    const placedRank = latest.yerRank !== null;
-    wizardScene(`${latest.year} ${WIZ_TYPE_NAMES[type]}`, fmtIntTR(rankOf(latest)), `ilk %${pctText}`);
-    document.getElementById('wizTypes').innerHTML = `<div class="wiz-types" role="group" aria-label="Puan türü">${[track,'tyt'].map(t => `<button type="button" data-type="${t}" aria-pressed="${t===type}"${all[t][0] ? '' : ' disabled'}>${WIZ_TYPE_NAMES[t]}</button>`).join('')}</div>`;
-    const strip = (rank,score) => `<div class="years">${rows.map(r => `<div><span>${r.year}</span><b>${fmtIntTR(r[rank])}</b><small>${wizFmtScore(r[score])} puan</small></div>`).join('')}</div>`;
-    document.getElementById('wizBody').innerHTML = `<p class="wiz-p">Aynı netlerle dört yılda kaçıncı olurdun? ${placedRank ? '' : 'OBP hariç, ham sıralama.'}</p>${placedRank ? strip('yerRank','yer') : strip('hamRank','ham')}
-      <p class="wiz-p">${latest.year} yılında ${fmtIntTR(latest.total)} aday vardı. Dört yılda ${fmtIntTR(lo)} ile ${fmtIntTR(hi)} arasında bir sıraya denk geliyorsun.</p>
-      ${placedRank ? `<details class="ic-streak-details"><summary>OBP'siz ham sıralaman</summary>${strip('hamRank','ham')}</details>` : '<p class="wiz-p">Yerleştirme sıralaman için diploma notunu da yaz.</p>'}`;
+    hedefHesap = { alan: alan[0] ? alan : null, tyt };
+    renderTargetResult();
   }
 
   let wizSource = 'manual'; // netlerin kaynağı: last | month | all | manual
@@ -4118,10 +4232,10 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     if(wizUid === currentUid) return;
     wizUid = currentUid;
     wizValues = {};
-    wizResultType = null;
-    document.getElementById('wizDiploma').value = '';
-    document.getElementById('wizPlaced').checked = false;
-    document.getElementById('wizTrack').value = (profile && profile.aytTrack) || 'say';
+    loadHedef(); hedefYil = 0;
+    document.getElementById('wizDiploma').value = hedef.diploma || '';
+    document.getElementById('wizPlaced').checked = !!hedef.yerlesti;
+    document.getElementById('wizTrack').value = hedef.bolum ? hedef.bolum.t : (profile && profile.aytTrack) || 'say';
     fillWizard('last');
   }
 
@@ -4143,7 +4257,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     }
     updateWizard();
   });
-  document.getElementById('wizTrack').addEventListener('change', () => { wizResultType = null; if(wizSource === 'manual'){ setWizardSource('manual'); renderWizardSubjects(); } else fillWizard(wizSource); });
+  document.getElementById('wizTrack').addEventListener('change', () => { if(wizSource === 'manual'){ setWizardSource('manual'); renderWizardSubjects(); } else fillWizard(wizSource); });
   document.getElementById('wizDiploma').addEventListener('input', updateWizard);
   document.getElementById('wizPlaced').addEventListener('change', updateWizard);
   document.getElementById('wizFill').addEventListener('change', ev => fillWizard(ev.target.value));
@@ -4152,14 +4266,6 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     setWizardSource('manual');
     renderWizardSubjects();
   });
-  document.getElementById('wizardResultWrap').addEventListener('click', ev => {
-    const btn = ev.target.closest('[data-type]');
-    if(!btn) return;
-    wizResultType = btn.dataset.type;
-    updateWizard();
-    document.querySelector(`#wizardResultWrap [data-type="${wizResultType}"]`)?.focus();
-  });
-
   // ---------- Profile / onboarding modal ----------
 
   const profileModal = document.getElementById('profileModal');
@@ -4310,9 +4416,9 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const total=Math.round(todayHours*60),hh=Math.floor(total/60),mm=total%60;
     const big=hh&&mm?`${hh}<small>sa</small>${mm}<small>dk</small>`:hh?`${hh}<small>sa</small>`:`${mm}<small>dk</small>`;
     const mood=m.goal&&m.targets[m.todayIndex]>0&&todayHours>=m.targets[m.todayIndex]?'happy':'open';
-    const target=currentTarget(),netGoal=fmtNetValue(sumNets(target.tyt)+sumNets(target.ayt))+' net';
+    
     setHtml(wrap,`<section class="pn or hero" aria-label="Bugün ${fmtHours(todayHours)} çalıştın"><div class="in">${window.innerWidth>=960?scene('0 0 760 470',`<circle cx="236" cy="190" r="196" fill="url(#p-or)"/>${at(ART.burst,240,200)}`,'class="bg" preserveAspectRatio="xMinYMid slice"'):scene('0 0 366 404',`<circle cx="186" cy="146" r="152" fill="url(#p-or)"/>${at(ART.burst,190,170)}`,'class="bg" preserveAspectRatio="xMidYMin slice"')}<span class="cap">${WEEK_NAMES[m.todayIndex]}, bugün</span><div class="hero-num"><div class="hero-cat">${scene('-157 -310 314 318',catPerch(mood))}</div><h1>${big}</h1></div><p class="hero-week"><span>Bu hafta ${fmtHours(m.total)}${m.goal?`, hedef ${fmtHours(m.goal)}`:''}</span></p><button type="button" class="btn dark" onclick="switchTab('calisma')">${getOverviewActionLabel()}</button></div></section>
-    <button type="button" class="goal" onclick="switchTab('hedef')" aria-label="Hedef ekranına git"><span class="in">${goalStreet(target.label,netGoal)}</span><span class="cap">Hedefin</span></button>`);
+    <button type="button" class="goal" onclick="switchTab('hedef')" aria-label="Hedef ekranına git"><span class="in">${goalStreet(hedef.bolum)}</span><span class="cap">Hedefin</span></button>`);
   }
 
   // ---------- Leaderboard ----------
@@ -5528,8 +5634,6 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     renderExam();
     populateSubjectSelect();
     renderSubjectChart();
-    populateTargetSelect();
-    renderTargetResult();
     initWizardDefaults();
     renderLeaderboard();
     renderChat();
