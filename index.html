@@ -1998,7 +1998,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function currentOnlinePresence(){
     const now = Date.now();
     return presenceEntries
-      .filter(p => p && p.id && (now - presenceSeenMs(p)) <= PRESENCE_ONLINE_WINDOW_MS)
+      .filter(p => p && p.id && p.visibility !== 'cikti' && (now - presenceSeenMs(p)) <= PRESENCE_ONLINE_WINDOW_MS)
       .sort((a,b) => presenceSeenMs(b) - presenceSeenMs(a));
   }
 
@@ -2010,7 +2010,37 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     return { label:'Çevrim içi', kind:'active' };
   }
 
+  // ---------- Son görülme ----------
+  let acikProfil = null;
+  function neKadarOnce(ms, now = Date.now()){
+    const dk = Math.max(1, Math.floor((now - ms) / 60000)), saat = Math.floor(dk / 60), gun = Math.floor(saat / 24);
+    if(dk < 60) return `${dk} dk önce`;
+    if(saat < 24) return `${saat} saat önce`;
+    if(gun < 7) return `${gun} gün önce`;
+    if(gun < 30) return `${Math.floor(gun / 7)} hafta önce`;
+    if(gun < 365) return `${Math.floor(gun / 30)} ay önce`;
+    return `${Math.floor(gun / 365)} yıl önce`;
+  }
+  function profilDurumuCiz(){
+    if(!acikProfil) return;
+    const canli = profile2Presence(acikProfil.uid), entry = presenceEntries.find(p => p.id === acikProfil.uid);
+    const ms = Math.max(entry ? presenceSeenMs(entry) : 0, acikProfil.ms);
+    document.getElementById('uprofLiveStatus').textContent = canli === 'Çevrim dışı' && ms ? `Son görülme: ${neKadarOnce(ms).replace(/ /g,'\u00a0')}` : canli;
+  }
+  // Canlı listede olmayanların kaydı tek seferlik okunur; kaydı hiç yoksa profilinin son güncellenme anı kullanılır.
+  async function sonGorulmeBul(uid, profilMs){
+    let ms = 0;
+    if(!presenceEntries.some(p => p.id === uid)){
+      const snap = await presenceCol().doc(uid).get().catch(()=>null);
+      ms = snap && snap.exists ? presenceSeenMs(snap.data()) : profilMs;
+    }
+    if(!acikProfil || acikProfil.uid !== uid) return;
+    acikProfil.ms = ms || 0;
+    profilDurumuCiz();
+  }
+
   function renderPresenceIndicator(){
+    profilDurumuCiz();
     const countEl = document.getElementById('onlineUsersCount');
     if(!countEl) return;
     const now = Date.now();
@@ -2047,7 +2077,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     }).join('') + (online.length > 12 ? `<div class="presence-empty">+${online.length - 12} kullanıcı daha çevrim içi</div>` : '');
   }
 
-  function writePresence(){
+  function writePresence(cikti = false){
     if(!currentUid) return Promise.resolve();
     const fallbackName = (auth.currentUser && (auth.currentUser.displayName || auth.currentUser.email)) || 'Kullanıcı';
     return presenceDoc().set({
@@ -2056,8 +2086,8 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       avatar: engelliyim ? '🙂' : (profile && profile.avatar) || '🙂',
       photo: engelliyim ? null : (profile && profile.photo) || null,
       rank: (profile && profile.rank) || getRankInfo(computePoints()).current.name,
-      stopwatchStatus: stopwatchStatus || null,
-      visibility: document.visibilityState || 'visible',
+      stopwatchStatus: cikti ? null : stopwatchStatus || null,
+      visibility: cikti ? 'cikti' : document.visibilityState || 'visible',
       lastActiveAtMs: lastLocalActivityMs,
       lastSeenMs: Date.now(),
       lastSeen: firebase.firestore.FieldValue.serverTimestamp()
@@ -2106,7 +2136,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       renderPresenceIndicator();
     });
     writePresence();
-    presenceHeartbeatHandle = setInterval(writePresence, PRESENCE_HEARTBEAT_MS);
+    presenceHeartbeatHandle = setInterval(() => writePresence(), PRESENCE_HEARTBEAT_MS);
     presenceUiTickHandle = setInterval(renderPresenceIndicator, 10000);
   }
 
@@ -4797,7 +4827,8 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     document.getElementById('uprofPoints').textContent = '—';
     document.getElementById('uprofFriendsCount').textContent = '—';
     document.getElementById('uprofBio').textContent = 'YKS yolculuğu devam ediyor.';
-    document.getElementById('uprofLiveStatus').textContent = profile2Presence(targetUid);
+    acikProfil = { uid:targetUid, ms:0 };
+    profilDurumuCiz();
     document.getElementById('uprofTodayHours').textContent = '—';
     document.getElementById('uprofWeekHours').textContent = '—';
     document.getElementById('uprofTotalHours').textContent = '—';
@@ -4857,7 +4888,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         document.getElementById('uprofBio').textContent = (data.bio || '').trim() || 'YKS yolculuğu devam ediyor.';
         document.getElementById('uprofPoints').textContent = Number.isFinite(Number(data.points)) ? Math.round(Number(data.points)).toLocaleString('tr-TR') : '—';
         document.getElementById('uprofFriendsCount').textContent = data.friendsCount !== undefined && data.friendsCount !== null ? String(data.friendsCount) : '—';
-        document.getElementById('uprofLiveStatus').textContent = profile2Presence(targetUid);
+        sonGorulmeBul(targetUid, isLegacyFallback ? 0 : timestampMs(data.updatedAt));
         document.getElementById('uprofAvatar').innerHTML = avatarInnerHtml(data.photo, data.avatar || '🙂');
         const rankMeta = rankMetaByName(data.rank);
         document.getElementById('uprofRankBadge').textContent = data.rank || rankMeta.name;
@@ -5823,9 +5854,10 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     if(currentRoomId){ await enFazla(leaveCurrentRoom()); }
     const temizlik = [];
     if(stopwatchStatus && currentUid) temizlik.push(stopwatchDoc().delete().catch(()=>{}));
-    if(currentUid) temizlik.push(presenceDoc().delete().catch(()=>{}));
-    await enFazla(Promise.all(temizlik));
+    // Kayıt silinmez: çevrim dışı işaretlenir ki son görülme zamanı kalsın.
     stopPresenceSystem(false);
+    if(currentUid) temizlik.push(writePresence(true));
+    await enFazla(Promise.all(temizlik));
     auth.signOut().then(() => setStatus('')).catch(() => setStatus('Çıkış yapılamadı, tekrar dene.', true));
   }
   document.getElementById('logoutBtn').addEventListener('click', cikisYap);
