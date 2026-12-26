@@ -289,6 +289,11 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 .net2-history-actions{display:flex;margin-right:-8px}.net2-history-breakdown{display:none;padding:0 0 12px;font-size:14px}.net2-history-item.expanded .net2-history-breakdown{display:block}
 .net2-history-item.expanded [data-exam-expand]{transform:rotate(180deg)}
 .net-subsection-label{display:none}
+/* admin */
+.tabela.admin{font-size:13px;margin:0 0 0 7px;padding:.22em .45em .2em;border-width:2px;vertical-align:middle;color:var(--ink)}.kim h2 .tabela.admin{font-size:17px}
+.msg-sil{border:0;background:none;color:inherit;font-size:14px;line-height:1;min-width:36px;min-height:32px;margin:-8px -10px -6px -8px}
+.profile2-self-actions{flex-wrap:wrap}.yon-oda{display:block;white-space:nowrap}#uprofEngelBtn{flex:1}#uprofName{overflow-wrap:anywhere}.yon-h{font:400 22px/1 var(--pati);margin:16px 0 6px}
+.engel{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink)}.engel b{min-width:0;overflow-wrap:anywhere}
 /* hedef */
 .hdf{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.hdf-sol{display:grid;gap:10px;min-width:0}.hdf-sag{min-width:0}
 .street{position:relative;overflow:hidden;padding:0!important}.street .cap,.sky .cap{position:absolute;z-index:2;left:10px;top:10px}.lsol{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.street .bg{position:absolute;inset:0;width:100%;height:100%}
@@ -994,6 +999,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     <div class="profile2-public-actions">
       <button type="button" id="uprofAddFriendBtn" class="add-btn" style="display:none;">Arkadaş ekle</button>
       <button type="button" id="uprofSendDmBtn" class="add-btn" style="display:none;">Mesaj yaz</button>
+      <button type="button" id="uprofEngelBtn" class="btn" style="display:none;">Engelle</button>
     </div>
   </div>
 </div>
@@ -1077,6 +1083,21 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         </div>
     <div id="wizSubjects"></div>
     <div class="modal-actions"><button type="button" class="add-btn" data-kapat>Tamam</button></div>
+  </div>
+</div>
+<div id="onayModal" class="modal-overlay" style="display:none;z-index:130" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik">
+  <div class="modal-box">
+    <h3 id="onayBaslik"></h3>
+    <p id="onayMetin" style="margin-top:8px;font-weight:600"></p>
+    <div class="modal-actions"><button type="button" id="onayVazgec">Vazgeç</button><button type="button" class="add-btn" id="onayTamam"></button></div>
+  </div>
+</div>
+<div id="yonetimModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="yonetimBaslik">
+  <div class="modal-box">
+    <div class="hdf-mh"><h3 id="yonetimBaslik">Yönetim</h3><button type="button" class="hdf-x" id="yonetimKapat" aria-label="Kapat">✕</button></div>
+    <p class="sub">Mesajı ya da odayı kendi ekranından silebilirsin. Birini engellemek için profilini aç.</p>
+    <h4 class="yon-h">Engellenenler</h4>
+    <div id="engelListe"></div>
   </div>
 </div>
 <div id="roomPassModal" class="modal-overlay" style="display:none;">
@@ -1259,6 +1280,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   let studyEntries = []; // {id, date, hours}
   let examEntries  = []; // {id, date, type, net, subjects?}
+  let adminler = new Set(), engelliyim = false, odaMesajlari = [], unsubEngel = null;
   let hedef = {};        // {bolum, diploma, yerlesti}: seçilen hedef
   let profile = null;    // {name, avatar, studyGoal, tytGoal, aytGoal, aytTrack, points}
 
@@ -1319,7 +1341,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const key = others.map(s => s.id + s.name).join('|');
     if(wrap._key !== key){
       wrap._key = key;
-      wrap.innerHTML = others.map((s,i) => `<button type="button" style="left:${spots[i][0]}%;top:${spots[i][1]}%" onclick="inspectUserProfile('${s.id}')">${scene('-66 -30 132 60', `<g class="bl" style="animation-delay:${i*1.7+.6}s"><g fill="#f0e9da"><circle cx="-34" r="25"/><circle cx="34" r="25"/></g><g fill="#1a181b"><ellipse cx="-29" cy="2" rx="14" ry="17"/><ellipse cx="29" cy="2" rx="14" ry="17"/></g><g fill="#f0e9da"><circle cx="-34" cy="-5" r="5"/><circle cx="25" cy="-5" r="5"/></g></g>`)}<b>${escapeHtml(s.name || 'Kullanıcı')}</b><span></span></button>`).join('');
+      wrap.innerHTML = others.map((s,i) => `<button type="button" style="left:${spots[i][0]}%;top:${spots[i][1]}%" onclick="inspectUserProfile('${kod(s.id)}')">${scene('-66 -30 132 60', `<g class="bl" style="animation-delay:${i*1.7+.6}s"><g fill="#f0e9da"><circle cx="-34" r="25"/><circle cx="34" r="25"/></g><g fill="#1a181b"><ellipse cx="-29" cy="2" rx="14" ry="17"/><ellipse cx="29" cy="2" rx="14" ry="17"/></g><g fill="#f0e9da"><circle cx="-34" cy="-5" r="5"/><circle cx="25" cy="-5" r="5"/></g></g>`)}<b>${escapeHtml(s.name || 'Kullanıcı')}</b><span></span></button>`).join('');
     }
     wrap.querySelectorAll('span').forEach((el,i) => { el.textContent = others[i] ? shortHours(liveElapsedMs(others[i])/3600000) : ''; });
   }
@@ -1829,7 +1851,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const weekHours = filterByPeriod(studyEntries,'week').reduce((s,e)=>s+Number(e.hours||0),0);
     const totalHours = studyEntries.reduce((s,e)=>s+Number(e.hours||0),0);
     const tyt = getExamTypeStats('TYT').last, ayt = getExamTypeStats('AYT').last;
-    const friendAvatars = friendsList.slice(0,10).map(f => `<button type="button" class="profile2-friend-face rank-avatar-frame" style="${rankFrameVar(publicRankForUid(f.uid,f.rank))}" onclick="inspectUserProfile('${f.uid}')" title="${escapeHtml(f.name||'Arkadaş')}" aria-label="${escapeHtml(f.name||'Arkadaş')} profilini aç">${avatarInnerHtml(f.photo,f.avatar||'🙂')}</button>`).join('');
+    const friendAvatars = friendsList.slice(0,10).map(f => `<button type="button" class="profile2-friend-face rank-avatar-frame" style="${rankFrameVar(publicRankForUid(f.uid,f.rank))}" onclick="inspectUserProfile('${kod(f.uid)}')" title="${escapeHtml(f.name||'Arkadaş')}" aria-label="${escapeHtml(f.name||'Arkadaş')} profilini aç">${avatarInnerHtml(f.photo,f.avatar||'🙂')}</button>`).join('');
     const bio = (profile.bio||'').trim() || 'YKS yolculuğu devam ediyor.';
     const idx = RANKS.indexOf(current), level = Math.min(RANKS.length-1, idx + (next ? (points-current.min)/(next.min-current.min) : 0));
     const ground = 464, step = 67, size = Math.max(.32, level*step/328);
@@ -1841,11 +1863,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const boy = scene('0 0 366 492', `${lines}<rect x="-500" y="${ground}" width="1400" height="60" fill="#1a181b"/>${at(ART.id.replace('@T', txt(0,-70,points>99999?28:34,points.toLocaleString('tr-TR'),'#f0e9da')+txt(0,-54,13,'XP','#f0e9da','middle','Manrope')),122,ground+6,size.toFixed(3))}${names}`, 'preserveAspectRatio="xMidYMax meet" style="overflow:visible"');
     const stat = (v,t,go) => go ? `<button type="button" onclick="${go}"><b>${v}</b><span>${t}</span></button>` : `<div><b>${v}</b><span>${t}</span></div>`;
     setHtml(wrap, `<div class="profil">
-      <section class="pn boy" aria-label="Boy çizgileri rütbeler. ${escapeHtml(current.name)} rütbesindesin, ${points} XP.">${boy}<div class="kim"><div class="foto rank-avatar-frame" style="${rankFrameVar(current.name)}">${avatarInnerHtml(profile.photo,profile.avatar||'🙂')}</div><h2>${escapeHtml(profile.name||'Kullanıcı')}</h2><p>${escapeHtml(bio)}</p></div></section>
+      <section class="pn boy" aria-label="Boy çizgileri rütbeler. ${escapeHtml(current.name)} rütbesindesin, ${points} XP.">${boy}<div class="kim"><div class="foto rank-avatar-frame" style="${rankFrameVar(current.name)}">${avatarInnerHtml(profile.photo,profile.avatar||'🙂')}</div><h2>${escapeHtml(profile.name||'Kullanıcı')}${adminTabela(currentUid)}</h2><p>${escapeHtml(bio)}</p></div></section>
       <button type="button" class="pn or rankbar" onclick="openRankJourneyModal()"><span class="r1"><b>${current.name}</b><span>${next?`${next.name} ${next.min.toLocaleString('tr-TR')} XP`:'En yüksek rütbe'}</span></span><span class="bar"><i style="width:${progress}%"></i></span><small>${next?`${(next.min-points).toLocaleString('tr-TR')} XP kaldı. Rütbe yolculuğunu gör`:'Bütün rütbeleri geçtin. Yolculuğunu gör'}</small></button>
       <div class="stat6">${stat(streak.current+' gün','Süren seri')}${stat(shortHours(weekHours),'Bu hafta')}${stat(streak.freezeRemaining+' / 2','Seri dondurma')}${stat(profile2NetValue(tyt&&tyt.net),'Son TYT',"switchTab('netler')")}${stat(profile2NetValue(ayt&&ayt.net),'Son AYT',"switchTab('netler')")}${stat(Math.round(totalHours).toLocaleString('tr-TR')+' sa','Toplam')}</div>
       <section><div class="social2-section-head"><h3>Arkadaşların</h3><button type="button" class="profile2-link-btn" onclick="switchTab('sosyal');setSocialView('friends')">Tümünü gör (${friendsList.length})</button></div><div class="profile2-friend-faces">${friendAvatars || '<span class="sub">Henüz arkadaşın yok.</span>'}</div></section>
-      <div class="profile2-self-actions"><button type="button" class="btn dark" onclick="openProfileModal(false)">Profili düzenle</button><button type="button" class="btn" onclick="openPrivacySettingsFromProfile()">Gizlilik</button></div>
+      <div class="profile2-self-actions"><button type="button" class="btn dark" onclick="openProfileModal(false)">Profili düzenle</button><button type="button" class="btn" onclick="openPrivacySettingsFromProfile()">Gizlilik</button>${adminim() ? '<button type="button" class="btn yon-ac" onclick="yonetimAc()">Yönetim</button>' : ''}</div>
     </div>`);
   }
 
@@ -2006,7 +2028,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       const rankName = publicRankForUid(p.id, p.rank);
       const state = presenceStatusFor(p, now);
       return `
-        <button type="button" class="presence-user-row" onclick="inspectUserProfile('${p.id}')">
+        <button type="button" class="presence-user-row" onclick="inspectUserProfile('${kod(p.id)}')">
           <span class="presence-user-avatar rank-avatar-frame" style="${rankFrameVar(rankName)}">${avatarInnerHtml(p.photo, p.avatar || '🙂')}</span>
           <span class="presence-user-main">
             <span class="presence-user-name"><span>${escapeHtml(p.name || 'Kullanıcı')}${p.id === currentUid ? ' (sen)' : ''}</span>${miniRankBadge(rankName)}</span>
@@ -2021,9 +2043,9 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const fallbackName = (auth.currentUser && (auth.currentUser.displayName || auth.currentUser.email)) || 'Kullanıcı';
     return presenceDoc().set({
       uid: currentUid,
-      name: (profile && profile.name) || fallbackName,
-      avatar: (profile && profile.avatar) || '🙂',
-      photo: (profile && profile.photo) || null,
+      name: engelliyim ? 'Kullanıcı' : (profile && profile.name) || fallbackName,
+      avatar: engelliyim ? '🙂' : (profile && profile.avatar) || '🙂',
+      photo: engelliyim ? null : (profile && profile.photo) || null,
       rank: (profile && profile.rank) || getRankInfo(computePoints()).current.name,
       stopwatchStatus: stopwatchStatus || null,
       visibility: document.visibilityState || 'visible',
@@ -2187,7 +2209,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   // Public leaderboard doc: only name, avatar, points, rank are exposed —
   // never study/exam records, which stay in the private user subcollections.
   function syncLeaderboardEntry(){
-    if(!currentUid || !profile) return;
+    if(!currentUid || !profile || engelliyim) return;
     leaderboardCol().doc(currentUid).set({
       name: profile.name || 'Kullanıcı',
       avatar: profile.avatar || '🙂',
@@ -2214,9 +2236,9 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function writeStopwatchDoc(){
     if(!currentUid || !stopwatchStatus) return;
     stopwatchDoc().set({
-      name: (profile && profile.name) || (auth.currentUser && (auth.currentUser.displayName || auth.currentUser.email)) || 'Kullanıcı',
-      avatar: (profile && profile.avatar) || '🙂',
-      photo: (profile && profile.photo) || null,
+      name: engelliyim ? 'Kullanıcı' : (profile && profile.name) || (auth.currentUser && (auth.currentUser.displayName || auth.currentUser.email)) || 'Kullanıcı',
+      avatar: engelliyim ? '🙂' : (profile && profile.avatar) || '🙂',
+      photo: engelliyim ? null : (profile && profile.photo) || null,
       rank: (profile && profile.rank) || getRankInfo(computePoints()).current.name,
       status: stopwatchStatus,
       segmentStartMs: stopwatchSegmentStartMs,
@@ -2671,7 +2693,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     setHtml(wrap, sorted.map(ses => {
       const pomo = ses.mode === 'pomodoro' ? ses.pomodoro : null, rankName = publicRankForUid(ses.id, ses.rank);
       const extra = [ses.roomName ? escapeHtml(ses.roomName) + ' odasında' : '', pomo ? `Pomodoro ${Number(pomo.round)||1}/${Number(pomo.rounds)||1}` : ''].filter(Boolean).join(', ');
-      return `<div class="live-row ${ses.id === currentUid ? 'me' : ''}"><div class="live-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankName)}" onclick="inspectUserProfile('${ses.id}')">${avatarInnerHtml(ses.photo, ses.avatar || '🙂')}</div><div class="live-info"><div class="live-name user-click" onclick="inspectUserProfile('${ses.id}')">${escapeHtml(ses.name || 'Kullanıcı')}${ses.id === currentUid ? ' (sen)' : ''}${miniRankBadge(rankName)}</div><div class="live-status"></div>${extra ? `<div class="live-extra">${extra}</div>` : ''}</div><div class="live-duration" title="Toplam çalışma süresi"></div></div>`;
+      return `<div class="live-row ${ses.id === currentUid ? 'me' : ''}"><div class="live-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankName)}" onclick="inspectUserProfile('${kod(ses.id)}')">${avatarInnerHtml(ses.photo, ses.avatar || '🙂')}</div><div class="live-info"><div class="live-name user-click" onclick="inspectUserProfile('${kod(ses.id)}')">${escapeHtml(ses.name || 'Kullanıcı')}${ses.id === currentUid ? ' (sen)' : ''}${miniRankBadge(rankName)}</div><div class="live-status"></div>${extra ? `<div class="live-extra">${extra}</div>` : ''}</div><div class="live-duration" title="Toplam çalışma süresi"></div></div>`;
     }).join(''));
     wrap.querySelectorAll('.live-row').forEach((row,i) => {
       const [label, cls] = statusOf(sorted[i]), st = row.querySelector('.live-status');
@@ -4407,6 +4429,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   // Renders either the user's uploaded photo or their emoji avatar.
   function avatarInnerHtml(photo, emoji){
+    photo = temizFoto(photo);
     if(photo) return `<img class="av-img" src="${photo}" alt="">`;
     const cats = { '🐱':['h_open','#f0e9da'], '🐈‍⬛':['ko','#3d56d6'], '🐈':['lo','#ff6b1f'], '🦊':['ho','#1a181b'] };
     if(cats[emoji]) return catFace(ART[cats[emoji][0]], cats[emoji][1]);
@@ -4494,8 +4517,8 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const rankOf=e=>e.rank||getRankInfo(Number(e.points)||0).current.name;
     const xp=e=>Number(e.points||0).toLocaleString('tr-TR');
     const face=['ko','lo','ho'];
-    const pillar=i=>{const e=leaderboardEntries[i];if(!e)return '';return `<button type="button" class="pil p${i+1}" style="animation-delay:${(2-i)*.12}s" onclick="inspectUserProfile('${e.id}')" aria-label="${i+1}. ${escapeHtml(e.name||'Kullanıcı')}, ${xp(e)} XP"><span class="top4">${scene('-125 -200 250 222',(i?'':at(ART.crown,0,0,1.55))+at(ART[face[i]],0,i===2?-6:-2)+[-1,1].map(s=>at(i===2?ART.paw.replace(/#1a181b/,'#ff6b1f'):i===1?ART.paw.replace(/#1a181b/,'#f7eedb'):ART.paw,s*78,6,1.4)).join(''),'style="overflow:visible"')}</span><span class="no">${i+1}</span><span class="ph rank-avatar-frame" style="${rankFrameVar(rankOf(e))}">${avatarInnerHtml(e.photo,e.avatar||'🙂')}</span><span class="nm">${escapeHtml(e.name||'Kullanıcı')}</span><span class="xp">${xp(e)} XP</span></button>`;};
-    const rows=leaderboardEntries.slice(3).map((e,i)=>`<div class="lb-row ${e.id===currentUid?'me':''}"><div class="lb-rank-num">${i+4}</div><button type="button" class="lb-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankOf(e))}" onclick="inspectUserProfile('${e.id}')" aria-label="${escapeHtml(e.name||'Kullanıcı')} profilini aç">${avatarInnerHtml(e.photo,e.avatar||'🙂')}</button><div class="lb-info user-click" onclick="inspectUserProfile('${e.id}')"><div class="lb-name">${escapeHtml(e.name||'Kullanıcı')}${e.id===currentUid?' (sen)':''}</div>${miniRankBadge(rankOf(e))}</div><div class="lb-points">${xp(e)}</div></div>`).join('');
+    const pillar=i=>{const e=leaderboardEntries[i];if(!e)return '';return `<button type="button" class="pil p${i+1}" style="animation-delay:${(2-i)*.12}s" onclick="inspectUserProfile('${kod(e.id)}')" aria-label="${i+1}. ${escapeHtml(e.name||'Kullanıcı')}, ${xp(e)} XP"><span class="top4">${scene('-125 -200 250 222',(i?'':at(ART.crown,0,0,1.55))+at(ART[face[i]],0,i===2?-6:-2)+[-1,1].map(s=>at(i===2?ART.paw.replace(/#1a181b/,'#ff6b1f'):i===1?ART.paw.replace(/#1a181b/,'#f7eedb'):ART.paw,s*78,6,1.4)).join(''),'style="overflow:visible"')}</span><span class="no">${i+1}</span><span class="ph rank-avatar-frame" style="${rankFrameVar(rankOf(e))}">${avatarInnerHtml(e.photo,e.avatar||'🙂')}</span><span class="nm">${escapeHtml(e.name||'Kullanıcı')}</span><span class="xp">${xp(e)} XP</span></button>`;};
+    const rows=leaderboardEntries.slice(3).map((e,i)=>`<div class="lb-row ${e.id===currentUid?'me':''}"><div class="lb-rank-num">${i+4}</div><button type="button" class="lb-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankOf(e))}" onclick="inspectUserProfile('${kod(e.id)}')" aria-label="${escapeHtml(e.name||'Kullanıcı')} profilini aç">${avatarInnerHtml(e.photo,e.avatar||'🙂')}</button><div class="lb-info user-click" onclick="inspectUserProfile('${kod(e.id)}')"><div class="lb-name">${escapeHtml(e.name||'Kullanıcı')}${e.id===currentUid?' (sen)':''}${adminTabela(e.id)}</div>${miniRankBadge(rankOf(e))}</div><div class="lb-points">${xp(e)}</div></div>`).join('');
     setHtml(wrap,`<div class="liderlik"><div class="lsol"><section class="pn co podium">${scene('0 0 366 372',`<rect x="-600" width="1600" height="372" fill="url(#p-co)"/><g opacity=".45">${at(ART.burst,183,170)}</g>`,'class="bg" preserveAspectRatio="xMidYMax slice"')}${pillar(1)}${pillar(0)}${pillar(2)}${leaderboardEntries.length?'':'<span class="cap">Henüz kimse yok</span>'}</section>
       <button type="button" class="pn or selfcard" onclick="openRankJourneyModal()">${scene('-150 -196 280 214',`<circle cx="-20" cy="-60" r="156" fill="url(#p-or)"/>${anim('br',ART.h_open,0,0)}`,'style="overflow:visible"')}<span class="sg"><span class="r1"><b>${index<0?'—':(index+1)+'.'}</b><b>${points.toLocaleString('tr-TR')} XP</b></span><strong>Sen, ${current.name}</strong><span class="bar"><i style="width:${pct}%"></i></span><small>${next?`${(next.min-points).toLocaleString('tr-TR')} XP sonra ${next.name}`:'En yüksek rütbedesin'}</small></span></button></div>
       <div class="lsag">${rows}<p class="sub">Her dakika çalışma 1 XP. Serin sürdükçe her gün bonus eklenir. Profilinde neyin görüneceğini Ayarlar'da Gizlilik bölümünden seçebilirsin.</p></div></div>`);
@@ -4512,8 +4535,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function escapeHtml(str){
     const div = document.createElement('div');
     div.textContent = str;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
+  // Başka kullanıcıdan gelen kimlik ve fotoğraf, düğme koduna ya da resme girmeden süzülür.
+  const kod = id => String(id == null ? '' : id).replace(/[^A-Za-z0-9_-]/g,'');
+  const temizFoto = f => typeof f === 'string' && /^(data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+)$/.test(f) ? f : null;
 
   function renderChat(){
     const wrap = document.getElementById('chatMessages');
@@ -4525,16 +4551,16 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       return;
     }
 
-    wrap.innerHTML = chatMessages.map(m => {
+    wrap.innerHTML = chatMessages.map((m,i) => {
       const own = m.uid === currentUid;
       const rankName = publicRankForUid(m.uid, m.rank);
       return `
         <div class="chat-msg ${own ? 'own' : ''}">
-          <div class="chat-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankName)}" onclick="inspectUserProfile('${m.uid}')">${avatarInnerHtml(m.photo, m.avatar || '🙂')}</div>
+          <div class="chat-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankName)}" onclick="inspectUserProfile('${kod(m.uid)}')">${avatarInnerHtml(m.photo, m.avatar || '🙂')}</div>
           <div class="chat-bubble">
             <div class="chat-meta">
-              <span class="chat-name user-click" onclick="inspectUserProfile('${m.uid}')">${escapeHtml(m.name || 'Kullanıcı')}${miniRankBadge(rankName)}</span>
-              <span class="chat-time">${fmtChatTime(m.createdAt)}</span>
+              <span class="chat-name user-click" onclick="inspectUserProfile('${kod(m.uid)}')">${escapeHtml(m.name || 'Kullanıcı')}${adminTabela(m.uid)}${miniRankBadge(rankName)}</span>
+              <span class="chat-time">${fmtChatTime(m.createdAt)}</span>${silDugmesi(i)}
             </div>
             <div class="chat-text">${escapeHtml(m.text || '')}</div>
           </div>
@@ -4561,6 +4587,131 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       text: text,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(()=> setStatus('Mesaj gönderilemedi, internet bağlantını kontrol et.', true));
+  });
+
+  // ---------- Adminlik ----------
+  // Yetkinin asıl kontrolü Firestore kurallarındadır: admins/{uid} yalnızca Firebase Console'dan
+  // yazılır. Buradaki düğmeler gizlenmese bile kurallar admin olmayanın işlemini reddeder.
+  const adminim = () => adminler.has(currentUid);
+  const adminTabela = id => adminler.has(id) ? '<span class="tabela admin">Admin</span>' : '';
+  const silDugmesi = i => adminim() ? `<button type="button" class="msg-sil" data-sil="${i}" aria-label="Mesajı sil">✕</button>` : '';
+
+  function startAdminSync(){
+    stopAdminSync();
+    const uid = currentUid;
+    db.collection('admins').get().then(qs => {
+      if(uid !== currentUid) return;
+      adminler = new Set(qs.docs.map(d => d.id));
+      if(adminler.size) adminCiz();
+    }).catch(()=>{});
+    unsubEngel = db.collection('banned').doc(uid).onSnapshot(snap => {
+      if(snap.exists === engelliyim) return;
+      engelliyim = snap.exists;
+      ['chatInput','roomChatInput','dmChatInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if(!el) return;
+        if(!el.dataset.yer) el.dataset.yer = el.placeholder;
+        el.disabled = engelliyim; el.placeholder = engelliyim ? 'Mesaj göndermen engellendi' : el.dataset.yer;
+      });
+      writePresence(); if(stopwatchStatus) writeStopwatchDoc();
+      if(engelliyim) onayla('Sohbet ve odalara erişimin kapatıldı', 'Mesaj gönderemez, odalara giremez ve liderlikte görünmezsin. Çalışma ve deneme kayıtların duruyor, kullanmaya devam edebilirsin.', 'Tamam', false);
+      else syncLeaderboardEntry();
+    }, ()=>{});
+  }
+  function stopAdminSync(){
+    if(unsubEngel){ unsubEngel(); unsubEngel = null; }
+    adminler = new Set(); engelliyim = false;
+  }
+  function adminCiz(){
+    renderChat(); renderRoomChat(odaMesajlari); renderLeaderboard(); renderRoomsList(allRooms);
+    renderActiveRoomMembers(activeRoomMembers); renderSelfProfile2();
+  }
+
+  // Geri alınamayan işlemlerden önce sorulan küçük pencere
+  let onayCevap = null;
+  function onayla(baslik, metin, dugme, vazgec = true){
+    if(onayCevap) onayCevap(false);
+    document.getElementById('onayBaslik').textContent = baslik;
+    document.getElementById('onayMetin').textContent = metin;
+    document.getElementById('onayTamam').textContent = dugme;
+    document.getElementById('onayVazgec').style.display = vazgec ? '' : 'none';
+    document.getElementById('onayModal').style.display = 'flex';
+    document.getElementById(vazgec ? 'onayVazgec' : 'onayTamam').focus();
+    return new Promise(r => { onayCevap = r; });
+  }
+  function onayBitir(sonuc){
+    document.getElementById('onayModal').style.display = 'none';
+    const r = onayCevap; onayCevap = null; if(r) r(sonuc);
+  }
+  document.getElementById('onayTamam').addEventListener('click', () => onayBitir(true));
+  document.getElementById('onayVazgec').addEventListener('click', () => onayBitir(false));
+  document.getElementById('onayModal').addEventListener('keydown', ev => { if(ev.key === 'Escape') onayBitir(false); });
+  const adminHata = () => setStatus('İşlem yapılamadı. Bağlantını ve admin yetkini kontrol et.', true);
+
+  async function mesajSil(m, ref){
+    if(!m || !adminim()) return;
+    const kisa = (m.text || '').length > 80 ? m.text.slice(0,80) + '…' : (m.text || '');
+    if(!await onayla('Mesaj silinsin mi?', `${m.name || 'Kullanıcı'}: ${kisa}`, 'Sil')) return;
+    ref.delete().then(() => setStatus('Mesaj silindi.')).catch(adminHata);
+  }
+  document.getElementById('chatMessages').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-sil]'), m = b && chatMessages[b.dataset.sil];
+    if(m) mesajSil(m, chatCol().doc(m.id));
+  });
+  document.getElementById('roomChatMessages').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-sil]'), m = b && odaMesajlari[b.dataset.sil];
+    if(m && currentRoomId) mesajSil(m, db.collection('rooms').doc(currentRoomId).collection('messages').doc(m.id));
+  });
+
+  window.adminOdaKapat = async function(roomId){
+    const oda = allRooms.find(r => r.id === roomId);
+    if(!oda || !adminim()) return;
+    if(!await onayla('Oda kapatılsın mı?', `"${oda.name || 'Oda'}" odası kapanır, içindeki herkes çıkar.`, 'Odayı kapat')) return;
+    try{
+      const ref = db.collection('rooms').doc(roomId), uyeler = await ref.collection('members').get();
+      await ref.delete();
+      await Promise.all(uyeler.docs.map(d => ref.collection('members').doc(d.id).delete().catch(()=>{})));
+      setStatus('Oda kapatıldı.');
+    }catch(e){ adminHata(); }
+  };
+
+  async function engelDugmesi(uid, ad){
+    const btn = document.getElementById('uprofEngelBtn');
+    if(!adminim() || adminler.has(uid)) return;
+    const snap = await db.collection('banned').doc(uid).get().catch(()=>null);
+    if(!snap) return;
+    btn.textContent = snap.exists ? 'Engeli kaldır' : 'Engelle';
+    btn.style.display = '';
+    btn.onclick = async () => { if(await (snap.exists ? engelKaldir(uid, ad) : engelle(uid, ad))) document.getElementById('userProfileModal').style.display = 'none'; };
+  }
+  async function engelle(uid, ad){
+    if(!await onayla(`${ad} engellensin mi?`, 'Mesaj gönderemez, odalara giremez ve liderlikte görünmez. Çalışma ve deneme kayıtları silinmez. Engeli istediğin zaman kaldırabilirsin.', 'Engelle')) return false;
+    try{
+      await db.collection('banned').doc(uid).set({ name:ad, byUid:currentUid, at:firebase.firestore.FieldValue.serverTimestamp() });
+      const oturum = liveSessions.find(x => x.id === uid && x.roomId);
+      await Promise.all([leaderboardCol().doc(uid).delete().catch(()=>{}),
+        oturum ? db.collection('rooms').doc(oturum.roomId).collection('members').doc(uid).delete().catch(()=>{}) : null]);
+      setStatus(ad + ' engellendi.'); return true;
+    }catch(e){ adminHata(); return false; }
+  }
+  async function engelKaldir(uid, ad){
+    try{ await db.collection('banned').doc(uid).delete(); setStatus(ad + ' için engel kaldırıldı.'); return true; }
+    catch(e){ adminHata(); return false; }
+  }
+  let engelliler = [];
+  window.yonetimAc = async function(){
+    if(!adminim()) return;
+    document.getElementById('yonetimModal').style.display = 'flex';
+    const el = document.getElementById('engelListe');
+    el.innerHTML = '<p class="sub">Yükleniyor…</p>';
+    try{ engelliler = (await db.collection('banned').get()).docs.map(d => ({ id:d.id, ...d.data() })); }
+    catch(e){ el.innerHTML = '<p class="sub">Liste yüklenemedi. Bağlantını kontrol et.</p>'; return; }
+    el.innerHTML = engelliler.length ? engelliler.map((b,i) => `<div class="engel"><b>${escapeHtml(b.name || 'Kullanıcı')}</b><button type="button" class="wiz-link" data-ac="${i}">Engeli kaldır</button></div>`).join('') : '<p class="sub">Engellediğin kimse yok.</p>';
+  };
+  document.getElementById('yonetimKapat').addEventListener('click', () => { document.getElementById('yonetimModal').style.display = 'none'; });
+  document.getElementById('engelListe').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-ac]'), k = b && engelliler[b.dataset.ac];
+    if(k && await engelKaldir(k.id, k.name || 'Kullanıcı')) yonetimAc();
   });
 
   // ---------- Herkese açık profil (oda/arkadaş/liderlik incelemesi için) ----------
@@ -4646,6 +4797,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const dmBtn = document.getElementById('uprofSendDmBtn');
     addBtn.style.display = 'none';
     dmBtn.style.display = 'none';
+    document.getElementById('uprofEngelBtn').style.display = 'none';
 
     try {
       const publicDoc = await db.collection('publicProfiles').doc(targetUid).get();
@@ -4684,6 +4836,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         document.getElementById('uprofSubjectBreakdown').textContent = 'Bu kullanıcıya ait herkese açık profil bilgisi henüz bulunmuyor.';
       } else {
         document.getElementById('uprofName').textContent = data.name || 'Kullanıcı';
+        document.getElementById('uprofName').insertAdjacentHTML('beforeend', adminTabela(targetUid));
         document.getElementById('uprofBio').textContent = (data.bio || '').trim() || 'YKS yolculuğu devam ediyor.';
         document.getElementById('uprofPoints').textContent = Number.isFinite(Number(data.points)) ? Math.round(Number(data.points)).toLocaleString('tr-TR') : '—';
         document.getElementById('uprofFriendsCount').textContent = data.friendsCount !== undefined && data.friendsCount !== null ? String(data.friendsCount) : '—';
@@ -4724,10 +4877,10 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
             document.getElementById('uprofSubjectBreakdown').innerHTML = '<span class="privacy-hidden">Ders netleri gizli.</span>';
           } else {
             if(privacy.showTyt && data.lastTytSubjects){
-              parts.push('<b>TYT:</b> ' + Object.entries(data.lastTytSubjects).map(([k,v])=> `${k} ${fmtNetValue(v)}`).join(', '));
+              parts.push('<b>TYT:</b> ' + Object.entries(data.lastTytSubjects).map(([k,v])=> `${escapeHtml(k)} ${fmtNetValue(v)}`).join(', '));
             }
             if(privacy.showAyt && data.lastAytSubjects){
-              parts.push('<b>AYT:</b> ' + Object.entries(data.lastAytSubjects).map(([k,v])=> `${k} ${fmtNetValue(v)}`).join(', '));
+              parts.push('<b>AYT:</b> ' + Object.entries(data.lastAytSubjects).map(([k,v])=> `${escapeHtml(k)} ${fmtNetValue(v)}`).join(', '));
             }
             document.getElementById('uprofSubjectBreakdown').innerHTML = parts.join('<br>') || 'Henüz paylaşılabilir ders dökümü yok.';
           }
@@ -4756,6 +4909,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
           };
         }
       }
+      if(data) engelDugmesi(targetUid, data.name || 'Kullanıcı');
     } catch(err){
       console.error('Profil yüklenemedi:', err);
       document.getElementById('uprofName').textContent = 'Hata oluştu';
@@ -4823,7 +4977,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const floors = rooms.map(r => {
       const inside = liveSessions.filter(s => s.roomId === r.id), here = currentRoomId === r.id;
       const kind = [r.password ? 'Şifreli' : 'Herkese açık', r.voiceEnabled && r.textEnabled ? 'sesli ve yazılı' : r.voiceEnabled ? 'sesli' : r.textEnabled ? 'yazılı' : 'sohbet kapalı'].join(', ');
-      return `<div class="kat"><div class="pencere ${inside.length?'':'off'}">${scene('0 0 152 104', inside.length ? ART.room : '', 'preserveAspectRatio="xMidYMid slice"')}<span class="in">${inside.slice(0,3).map(s => `<span title="${escapeHtml(s.name||'Kullanıcı')}">${avatarInnerHtml(s.photo, s.avatar || '🙂')}</span>`).join('')}</span></div><div><h3>${escapeHtml(r.name)}</h3><p><span class="user-click" onclick="inspectUserProfile('${r.ownerUid}')">${escapeHtml(r.ownerName || 'Bilinmiyor')} kurdu</span><br>${kind}<br>${inside.length ? inside.length + ' kişi çalışıyor' : 'Şu an çalışan yok'}</p><button type="button" class="btn ${here?'':'dark'}" onclick="attemptJoinRoom('${r.id}')">${here ? 'Odadasın' : r.password && r.ownerUid !== currentUid ? 'Şifre gir' : 'Katıl'}</button></div></div>`;
+      return `<div class="kat"><div class="pencere ${inside.length?'':'off'}">${scene('0 0 152 104', inside.length ? ART.room : '', 'preserveAspectRatio="xMidYMid slice"')}<span class="in">${inside.slice(0,3).map(s => `<span title="${escapeHtml(s.name||'Kullanıcı')}">${avatarInnerHtml(s.photo, s.avatar || '🙂')}</span>`).join('')}</span></div><div><h3>${escapeHtml(r.name)}</h3><p><span class="user-click" onclick="inspectUserProfile('${kod(r.ownerUid)}')">${escapeHtml(r.ownerName || 'Bilinmiyor')} kurdu</span><br>${kind}<br>${inside.length ? inside.length + ' kişi çalışıyor' : 'Şu an çalışan yok'}</p><button type="button" class="btn ${here?'':'dark'}" onclick="attemptJoinRoom('${kod(r.id)}')">${here ? 'Odadasın' : r.password && r.ownerUid !== currentUid ? 'Şifre gir' : 'Katıl'}</button>${adminim() ? `<button type="button" class="wiz-link yon-oda" onclick="adminOdaKapat('${kod(r.id)}')">Odayı kapat</button>` : ''}</div></div>`;
     }).join('');
     setHtml(wrap, `<div class="pn nb bina">${scene('0 0 366 166', ART.roof + at(catPerch('open'),196,155,.5), 'class="roof" style="overflow:visible"')}<div class="ev">${floors}<div class="zemin"><div class="kapi"></div><div><p>${rooms.length ? 'Boş bir kat daha var' : 'Bina boş. İlk odayı sen kur.'}</p><button type="button" class="btn" onclick="document.getElementById('openCreateRoomBtn').click()">Oda kur</button></div></div></div><div class="yer"></div></div>`);
   }
@@ -4865,7 +5019,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     if(isRoomOwner){
       ownerNote.textContent = 'Bu odanın sahibisin';
     } else if(roomData.ownerUid){
-      ownerNote.innerHTML = `Sahip: <span class="user-click" onclick="inspectUserProfile('${roomData.ownerUid}')"><b>${escapeHtml(roomData.ownerName || 'Kullanıcı')}</b>${miniRankBadge(publicRankForUid(roomData.ownerUid, roomData.ownerRank))}</span>`;
+      ownerNote.innerHTML = `Sahip: <span class="user-click" onclick="inspectUserProfile('${kod(roomData.ownerUid)}')"><b>${escapeHtml(roomData.ownerName || 'Kullanıcı')}</b>${miniRankBadge(publicRankForUid(roomData.ownerUid, roomData.ownerRank))}</span>`;
     } else {
       ownerNote.textContent = 'Oda sahibi belirleniyor…';
     }
@@ -5049,16 +5203,16 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         const pauseMs = !isRun ? Math.max(0, Date.now() - segmentStart) : 0;
         swBadge = `<span style="font-size:11px; font-weight:700; color:${isRun?'var(--good)':'var(--amber)'};">${isRun ? fmtHMS(ms) : 'Molada ' + fmtHMS(pauseMs)}</span>`;
       }
-      const kickBtn = (isRoomOwner && m.id !== currentUid)
-        ? `<button type="button" class="del-btn" style="color:var(--danger); font-size:12px;" onclick="kickMemberFromRoom('${m.id}')" title="Odadan çıkar" aria-label="Odadan çıkar">✕</button>`
+      const kickBtn = ((isRoomOwner || (adminim() && !adminler.has(m.id))) && m.id !== currentUid)
+        ? `<button type="button" class="del-btn" style="color:var(--danger); font-size:12px;" onclick="kickMemberFromRoom('${kod(m.id)}')" title="Odadan çıkar" aria-label="Odadan çıkar">✕</button>`
         : '';
       const voiceDot = !m.isMuted ? `<span class="voice-indicator" title="Konuşuyor"></span>` : '';
       const rankName = publicRankForUid(m.id, m.rank);
       return `
         <div class="room-member-pill">
-          <div class="user-click" onclick="inspectUserProfile('${m.id}')" style="display:flex; align-items:center; gap:5px;">
+          <div class="user-click" onclick="inspectUserProfile('${kod(m.id)}')" style="display:flex; align-items:center; gap:5px;">
             <div class="rank-avatar-frame" style="width:22px; height:22px; border-radius:50%; overflow:hidden; ${rankFrameVar(rankName)}">${avatarInnerHtml(m.photo, m.avatar || '🙂')}</div>
-            <b>${escapeHtml(m.name || 'Kullanıcı')}</b>${miniRankBadge(rankName)}
+            <b>${escapeHtml(m.name || 'Kullanıcı')}</b>${adminTabela(m.id)}${miniRankBadge(rankName)}
           </div>
           ${voiceDot}
           ${swBadge}
@@ -5069,7 +5223,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   }
 
   window.kickMemberFromRoom = function(targetUid){
-    if(!isRoomOwner || !currentRoomId) return;
+    if(!(isRoomOwner || adminim()) || !currentRoomId) return;
     db.collection('rooms').doc(currentRoomId).collection('members').doc(targetUid).delete().catch(()=>{});
   };
 
@@ -5110,17 +5264,18 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   });
 
   function renderRoomChat(messages){
+    odaMesajlari = messages;
     const wrap = document.getElementById('roomChatMessages');
     if(!wrap) return;
-    wrap.innerHTML = messages.map(m => {
+    wrap.innerHTML = messages.map((m,i) => {
       const rankName = publicRankForUid(m.uid, m.rank);
       return `
       <div class="chat-msg ${m.uid === currentUid ? 'own' : ''}">
-        <div class="chat-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankName)}" onclick="inspectUserProfile('${m.uid}')">${avatarInnerHtml(m.photo, m.avatar || '🙂')}</div>
+        <div class="chat-avatar rank-avatar-frame user-click" style="${rankFrameVar(rankName)}" onclick="inspectUserProfile('${kod(m.uid)}')">${avatarInnerHtml(m.photo, m.avatar || '🙂')}</div>
         <div class="chat-bubble">
           <div class="chat-meta">
-            <span class="chat-name user-click" onclick="inspectUserProfile('${m.uid}')">${escapeHtml(m.name || 'Kullanıcı')}${miniRankBadge(rankName)}</span>
-            <span class="chat-time">${fmtChatTime(m.createdAt)}</span>
+            <span class="chat-name user-click" onclick="inspectUserProfile('${kod(m.uid)}')">${escapeHtml(m.name || 'Kullanıcı')}${adminTabela(m.uid)}${miniRankBadge(rankName)}</span>
+            <span class="chat-time">${fmtChatTime(m.createdAt)}</span>${silDugmesi(i)}
           </div>
           <div class="chat-text">${escapeHtml(m.text || '')}</div>
         </div>
@@ -5189,7 +5344,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     wrap.innerHTML = friendsList.map(f => {
       const rankName = publicRankForUid(f.uid, f.rank);
       return `
-      <button type="button" class="dm-friend-chip ${activeDmFriend && activeDmFriend.uid===f.uid?'active':''}" onclick="openDirectMessageByUid('${f.uid}')" title="${escapeHtml(f.name || 'Arkadaş')}">
+      <button type="button" class="dm-friend-chip ${activeDmFriend && activeDmFriend.uid===f.uid?'active':''}" onclick="openDirectMessageByUid('${kod(f.uid)}')" title="${escapeHtml(f.name || 'Arkadaş')}">
         <span class="dm-friend-chip-avatar rank-avatar-frame" style="${rankFrameVar(rankName)}">${avatarInnerHtml(f.photo, f.avatar || '🙂')}</span>
         <span class="dm-friend-chip-name">${escapeHtml(f.name || 'Arkadaş')}</span>
       </button>`;
@@ -5208,11 +5363,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       const rankName = publicRankForUid(f.uid, f.rank), live = liveSessions.find(s => s.id === f.uid), status = profile2Presence(f.uid);
       return `
       <div class="friend-req-card">
-        <div style="display:flex; align-items:center; gap:12px;" class="user-click" onclick="inspectUserProfile('${f.uid}')">
+        <div style="display:flex; align-items:center; gap:12px;" class="user-click" onclick="inspectUserProfile('${kod(f.uid)}')">
           <div class="rank-avatar-frame" style="${rankFrameVar(rankName)}">${avatarInnerHtml(f.photo, f.avatar || '🙂')}</div>
           <div><div><b>${escapeHtml(f.name || 'Arkadaş')}</b>${miniRankBadge(rankName)}</div><div class="fst ${status==='Çalışıyor'?'on':''}">${status}${live && status==='Çalışıyor' ? ', ' + shortHours(liveElapsedMs(live)/3600000) : ''}</div></div>
         </div>
-        <button type="button" class="btn" onclick="openDirectMessageByUid('${f.uid}')" aria-label="${escapeHtml(f.name || 'Arkadaş')} için mesaj yaz">Yaz</button>
+        <button type="button" class="btn" onclick="openDirectMessageByUid('${kod(f.uid)}')" aria-label="${escapeHtml(f.name || 'Arkadaş')} için mesaj yaz">Yaz</button>
       </div>`;
     }).join(''));
   }
@@ -5228,13 +5383,13 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       const rankName = publicRankForUid(r.fromUid, r.fromRank);
       return `
       <div class="friend-req-card">
-        <div style="display:flex; align-items:center; gap:8px;" class="user-click" onclick="inspectUserProfile('${r.fromUid}')">
+        <div style="display:flex; align-items:center; gap:8px;" class="user-click" onclick="inspectUserProfile('${kod(r.fromUid)}')">
           <div class="rank-avatar-frame" style="width:34px; height:34px; border-radius:50%; overflow:hidden; ${rankFrameVar(rankName)}">${avatarInnerHtml(r.fromPhoto, r.fromAvatar || '🙂')}</div>
           <div><div><b>${escapeHtml(r.fromName || 'Kullanıcı')}</b>${miniRankBadge(rankName)}</div><div style="font-size:10.5px;color:var(--muted);">Profili gör</div></div>
         </div>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="add-btn" style="padding:5px 10px; font-size:12px;" onclick="acceptFriendRequest('${r.id}', '${r.fromUid}')">Ekle</button>
-          <button type="button" class="del-btn" style="color:var(--danger); font-size:12px;" onclick="rejectFriendRequest('${r.id}')">Reddet</button>
+          <button type="button" class="add-btn" style="padding:5px 10px; font-size:12px;" onclick="acceptFriendRequest('${kod(r.id)}', '${kod(r.fromUid)}')">Ekle</button>
+          <button type="button" class="del-btn" style="color:var(--danger); font-size:12px;" onclick="rejectFriendRequest('${kod(r.id)}')">Reddet</button>
         </div>
       </div>`;
     }).join('');
@@ -5250,12 +5405,12 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     wrap.innerHTML = results.map(r => {
       const isFriend = friendsList.some(f => f.uid === r.id);
       const incoming = friendRequests.find(fr => fr.fromUid === r.id);
-      let action = `<button type="button" class="glass-icon-btn" style="padding:6px 10px;font-size:11.5px;" onclick="inspectUserProfile('${r.id}')">Profili gör</button>`;
-      if(isFriend) action = `<button type="button" class="glass-icon-btn" style="padding:6px 10px;font-size:11.5px;" onclick="inspectUserProfile('${r.id}')">Profili gör</button>`;
-      if(incoming) action = `<button type="button" class="add-btn" style="padding:6px 10px;font-size:11.5px;" onclick="acceptFriendRequest('${incoming.id}','${r.id}')">Ekle</button>`;
+      let action = `<button type="button" class="glass-icon-btn" style="padding:6px 10px;font-size:11.5px;" onclick="inspectUserProfile('${kod(r.id)}')">Profili gör</button>`;
+      if(isFriend) action = `<button type="button" class="glass-icon-btn" style="padding:6px 10px;font-size:11.5px;" onclick="inspectUserProfile('${kod(r.id)}')">Profili gör</button>`;
+      if(incoming) action = `<button type="button" class="add-btn" style="padding:6px 10px;font-size:11.5px;" onclick="acceptFriendRequest('${kod(incoming.id)}','${kod(r.id)}')">Ekle</button>`;
       const rankName = publicRankForUid(r.id, r.rank);
       return `<div class="friend-search-result">
-        <div class="user-click" onclick="inspectUserProfile('${r.id}')" style="display:flex;align-items:center;gap:9px;min-width:0;">
+        <div class="user-click" onclick="inspectUserProfile('${kod(r.id)}')" style="display:flex;align-items:center;gap:9px;min-width:0;">
           <div class="rank-avatar-frame" style="width:38px;height:38px;border-radius:50%;overflow:hidden;flex:0 0 auto;${rankFrameVar(rankName)}">${avatarInnerHtml(r.photo, r.avatar || '🙂')}</div>
           <div style="min-width:0;"><div style="display:flex;align-items:center;gap:4px;min-width:0;"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.name || 'Kullanıcı')}</b>${miniRankBadge(rankName)}</div><span style="font-size:10.5px;color:var(--muted);">${r.points || 0} puan</span></div>
         </div>${action}
@@ -5699,6 +5854,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     renderSubjectChart();
     initWizardDefaults();
     startHedefSync();
+    startAdminSync();
     renderLeaderboard();
     renderChat();
     renderLiveSessions();
@@ -5743,6 +5899,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       if(unsubExam){ unsubExam(); unsubExam = null; }
       if(unsubHedef){ unsubHedef(); unsubHedef = null; }
       hesapHedef = null;
+      stopAdminSync();
       if(unsubLeaderboard){ unsubLeaderboard(); unsubLeaderboard = null; }
       if(unsubChat){ unsubChat(); unsubChat = null; }
       if(unsubLiveSessions){ unsubLiveSessions(); unsubLiveSessions = null; }
