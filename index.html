@@ -1164,6 +1164,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     </div>
 
     <div class="modal-actions">
+      <button id="profileCikisBtn" type="button" style="display:none">Başka hesapla gir</button>
       <button id="profileCloseBtn" type="button" style="display:none">Kapat</button>
       <button id="profileSaveBtn" type="button" class="add-btn">Kaydet</button>
     </div>
@@ -1207,7 +1208,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     </div>
 
     <div class="modal-actions">
-      <button id="logoutBtn" type="button">Çıkış yap</button>
+      <button id="logoutBtn" type="button">Çık veya hesap değiştir</button>
       <button id="settingsCloseBtn" type="button" class="add-btn">Kapat</button>
     </div>
   </div>
@@ -4443,6 +4444,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       ? 'Bu bilgiler sana özel hedefler ve karşılaştırmalar göstermek için kullanılacak.'
       : 'Bilgilerini istediğin zaman güncelleyebilirsin.';
     document.getElementById('profileCloseBtn').style.display = isOnboarding ? 'none' : '';
+    document.getElementById('profileCikisBtn').style.display = isOnboarding ? '' : 'none';
 
     selectedAvatar = (profile && profile.avatar) || AVATAR_CHOICES[0];
     selectedPhoto = (profile && profile.photo) || null;
@@ -4456,8 +4458,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       document.getElementById('profTytGoal').value = profile.tytGoal || '';
       document.getElementById('profAytGoal').value = profile.aytGoal || '';
       document.getElementById('profAytTrack').value = profile.aytTrack || 'say';
-    } else if(auth.currentUser && auth.currentUser.displayName){
-      document.getElementById('profName').value = auth.currentUser.displayName;
+    } else {
+      // Önceki hesabın bilgileri yeni hesabın formunda kalmasın
+      ['profBio','profStudyGoal','profTytGoal','profAytGoal'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('profAytTrack').value = 'say';
+      document.getElementById('profName').value = (auth.currentUser && auth.currentUser.displayName) || '';
     }
     profileModal.style.display = 'flex';
   }
@@ -5780,6 +5785,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   document.getElementById('googleSignInBtn').addEventListener('click', () => {
     authErrorLine.textContent = '';
     const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt:'select_account' }); // her girişte hesap seçtir
     auth.signInWithPopup(provider).catch(showAuthError);
   });
 
@@ -5794,14 +5800,22 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     action.catch(showAuthError);
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
+  // Bağlantı kopuksa temizlik adımları hiç bitmeyebilir; çıkış en fazla 2 saniye bekler.
+  const enFazla = is => Promise.race([Promise.resolve(is).catch(()=>{}), new Promise(r => setTimeout(r, 2000))]);
+  async function cikisYap(){
+    if(stopwatchStatus && !await onayla('Kronometren hâlâ açık', 'Şimdi çıkarsan bu süre kaydedilmez. Kaydetmek için önce kronometreyi bitir.', 'Yine de çık')) return;
     settingsModal.style.display = 'none';
-    if(currentRoomId){ await leaveCurrentRoom(); }
-    if(stopwatchStatus && currentUid){ await stopwatchDoc().delete().catch(()=>{}); }
-    if(currentUid){ await presenceDoc().delete().catch(()=>{}); }
+    setStatus('Çıkış yapılıyor…');
+    if(currentRoomId){ await enFazla(leaveCurrentRoom()); }
+    const temizlik = [];
+    if(stopwatchStatus && currentUid) temizlik.push(stopwatchDoc().delete().catch(()=>{}));
+    if(currentUid) temizlik.push(presenceDoc().delete().catch(()=>{}));
+    await enFazla(Promise.all(temizlik));
     stopPresenceSystem(false);
-    auth.signOut();
-  });
+    auth.signOut().then(() => setStatus('')).catch(() => setStatus('Çıkış yapılamadı, tekrar dene.', true));
+  }
+  document.getElementById('logoutBtn').addEventListener('click', cikisYap);
+  document.getElementById('profileCikisBtn').addEventListener('click', cikisYap);
 
   // ---------- Kronometre buton olayları ----------
   document.getElementById('stopwatchStartBtn').addEventListener('click', startStopwatch);
@@ -5934,6 +5948,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       if(focusStopwatchActive) setFocusStopwatch(false);
       profile = null;
       appInitialized = false;
+      document.querySelectorAll('.modal-overlay').forEach(m => { m.style.display = 'none'; });
       mainApp.style.display = 'none';
       authScreen.style.display = 'flex';
       emailAuthForm.reset();
