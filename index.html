@@ -1243,7 +1243,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   let studyEntries = []; // {id, date, hours}
   let examEntries  = []; // {id, date, type, net, subjects?}
-  let hedef = {};        // {bolum, diploma, yerlesti}: seçilen hedef, yalnızca bu cihazda
+  let hedef = {};        // {bolum, diploma, yerlesti}: seçilen hedef
   let profile = null;    // {name, avatar, studyGoal, tytGoal, aytGoal, aytTrack, points}
 
   const AVATAR_CHOICES = ['🐱','🐈‍⬛','🐈','🦊','🙂','😎','🦉','🐼','🐸','🌟','🚀','📚','🎯','🔥'];
@@ -2094,6 +2094,8 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     currentUid = uid;
     return userDoc().get().then(snap => {
       profile = snap.exists ? snap.data() : null;
+      hesapHedef = profile && profile.hedef || null;
+      if(profile) delete profile.hedef; // ayrı yazılır; profil kaydı eski bir hedefi geri yazmasın
     }).then(() => new Promise(resolve => {
       let studyReady = false, examReady = false;
       const maybeResolve = () => { if(studyReady && examReady) resolve(); };
@@ -3658,19 +3660,63 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
   // ---------- Hedef: seçilen bölümün taban sıralaması ile senin sıralaman ----------
   // Bölüm verisi (veri/bolumler-*.json) YÖK Atlas'ın 2026 tablosudur ve yalnızca gerekince iner.
-  // Seçilen hedef ve diploma notu bu cihazda saklanır; Firestore'a hiçbir şey yazılmaz.
+  // Seçilen hedef ve diploma notu users/{uid} belgesinin 'hedef' alanında durur (yalnızca sahibi görür).
+  // Bu cihazdaki kopya, internet yokken yapılan seçimi hesaba yazılana kadar korur.
+  let hesapHedef = null;      // hesaptan okunan son hedef
+  let hedefBekliyor = false;  // bu cihazdaki değişiklik henüz hesaba yazılmadı
+  let hedefYazNo = 0, unsubHedef = null;
   let hedefHesap = null;      // { alan:[yıllar], tyt:[yıllar] } ya da { hata, aciklama }
   let hedefSinav = 'tyt';     // satırlarda gösterilen sınav: tyt | ayt
   let hedefYil = 0;           // sıralaman hangi yıla göre: WIZ_YEARS sırası (0 = 2026)
   const bolumCache = {};      // alan -> [{ kod, uni, sehir, ad, sira, puan, net }]
   const hedefKey = () => 'yks-hedef-' + currentUid;
 
-  function loadHedef(){
-    hedef = {};
-    try{ hedef = JSON.parse(localStorage.getItem(hedefKey())) || {}; }catch(e){}
-    if(hedef.bolum && !(hedef.bolum.sira > 0 && Array.isArray(hedef.bolum.net) && WIZ_AYT[hedef.bolum.t])) delete hedef.bolum;
+  function temizHedef(h){
+    const r = {}, b = h && h.bolum;
+    if(b && WIZ_AYT[b.t] && b.sira > 0 && typeof b.uni === 'string' && typeof b.ad === 'string' && Array.isArray(b.net) && b.net.length === 4 + WIZ_AYT[b.t].length && b.net.every(Number.isFinite))
+      r.bolum = { t:b.t, kod:b.kod, uni:b.uni, sehir:b.sehir || '', ad:b.ad, sira:b.sira, puan:b.puan, net:b.net };
+    if(h && h.diploma >= 50 && h.diploma <= 100) r.diploma = Number(h.diploma);
+    if(h && h.yerlesti === true) r.yerlesti = true;
+    return r;
   }
-  function saveHedef(){ try{ localStorage.setItem(hedefKey(), JSON.stringify(hedef)); }catch(e){} }
+  function hedefYerelYaz(){ try{ localStorage.setItem(hedefKey(), JSON.stringify({ ...hedef, bekliyor:hedefBekliyor })); }catch(e){} }
+
+  function loadHedef(){
+    let yerel = {};
+    try{ yerel = JSON.parse(localStorage.getItem(hedefKey())) || {}; }catch(e){}
+    const cihaz = temizHedef(yerel), dolu = Object.keys(cihaz).length > 0;
+    // Hesaptaki geçerlidir; yalnızca yazılamamış bir değişiklik ya da hesapta hiç hedef yoksa cihazdaki kullanılır.
+    hedefBekliyor = yerel.bekliyor === true || (!hesapHedef && dolu);
+    hedef = hedefBekliyor ? cihaz : temizHedef(hesapHedef);
+    hedefYerelYaz();
+    if(hedefBekliyor) hedefHesabaYaz();
+  }
+  function saveHedef(){ hedefBekliyor = true; hedefYerelYaz(); return hedefHesabaYaz(); }
+
+  function hedefHesabaYaz(){
+    if(!currentUid || !profile) return Promise.resolve(); // profil oluşturulunca yazılır
+    const uid = currentUid, no = ++hedefYazNo;
+    return userDoc().set({ hedef:{ bolum:hedef.bolum || null, diploma:hedef.diploma || null, yerlesti:!!hedef.yerlesti } }, { merge:true })
+      .then(() => { if(uid === currentUid && no === hedefYazNo){ hedefBekliyor = false; hedefYerelYaz(); } })
+      .catch(() => setStatus('Hedefin bu cihazda duruyor ama hesabına kaydedilemedi. Bağlantını kontrol et.', true));
+  }
+
+  // Başka cihazda seçilen hedef, bu sayfa açıkken de gelsin.
+  function startHedefSync(){
+    if(unsubHedef) unsubHedef();
+    unsubHedef = userDoc().onSnapshot(snap => {
+      const h = snap.exists && snap.data().hedef;
+      if(!h) return;
+      hesapHedef = h;
+      const yeni = temizHedef(h);
+      if(hedefBekliyor || JSON.stringify(yeni) === JSON.stringify(temizHedef(hedef))) return;
+      hedef = yeni; hedefYerelYaz();
+      document.getElementById('wizDiploma').value = hedef.diploma || '';
+      document.getElementById('wizPlaced').checked = !!hedef.yerlesti;
+      if(hedef.bolum) setHedefTrack(hedef.bolum.t);
+      updateWizard(); renderProfileCard();
+    }, () => {});
+  }
 
   function loadBolumler(t){
     if(!bolumCache[t]) bolumCache[t] = fetch('veri/bolumler-' + t + '.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -4389,6 +4435,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 
     profile = { ...(profile || {}), name, bio, avatar: selectedAvatar, photo: selectedPhoto || null, studyGoal, tytGoal, aytGoal, aytTrack, points, rank, privacy: (profile && profile.privacy) || { ...DEFAULT_PRIVACY } };
     saveProfile();
+    if(hedefBekliyor) hedefHesabaYaz();
     syncLeaderboardEntry();
     syncPublicProfile();
     if(stopwatchStatus) writeStopwatchDoc();
@@ -5635,6 +5682,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     populateSubjectSelect();
     renderSubjectChart();
     initWizardDefaults();
+    startHedefSync();
     renderLeaderboard();
     renderChat();
     renderLiveSessions();
@@ -5677,6 +5725,8 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       currentUid = null;
       if(unsubStudy){ unsubStudy(); unsubStudy = null; }
       if(unsubExam){ unsubExam(); unsubExam = null; }
+      if(unsubHedef){ unsubHedef(); unsubHedef = null; }
+      hesapHedef = null;
       if(unsubLeaderboard){ unsubLeaderboard(); unsubLeaderboard = null; }
       if(unsubChat){ unsubChat(); unsubChat = null; }
       if(unsubLiveSessions){ unsubLiveSessions(); unsubLiveSessions = null; }
