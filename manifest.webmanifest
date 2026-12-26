@@ -1,0 +1,16 @@
+{
+  "name": "Kıymık: YKS Takip",
+  "short_name": "Kıymık",
+  "description": "Çalışmanı kaydet, netlerini takip et, hedef bölümüne ne kadar kaldığını gör.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#f0e9da",
+  "theme_color": "#f0e9da",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon/ikon-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
