@@ -449,15 +449,17 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 /* boş durum */
 .empty{padding:14px 6px;text-align:center;font-weight:700}.empty svg{width:104px;margin:0 auto 8px}
 /* giriş */
-.auth-screen{min-height:100dvh;background:var(--paper);display:flex;flex-direction:column;align-items:center}
-.gsahne{position:relative;width:100%;height:398px;background:var(--or);border-bottom:3px solid var(--ink);flex:none}
+.acilis{display:none;font:400 28px/1 var(--pati);margin-top:42px}.bekle .acilis{display:block}.bekle .auth-box{display:none}
+.auth-screen{overflow-x:clip;min-height:100dvh;background:var(--paper);display:flex;flex-direction:column;align-items:center}
+.gsahne{position:relative;width:100%;height:398px;background:var(--or);border-bottom:3px solid var(--ink);flex:none;transition:height .45s cubic-bezier(.2,.8,.3,1)}
 .gsahne>svg{position:absolute;left:0;bottom:-3px;width:100%;height:100%}.gsahne>svg.k{left:50%;width:390px;margin-left:-195px;height:402px;bottom:-33px;overflow:visible}
 #authBack{position:absolute;inset:0;overflow:hidden}#authBack svg{position:absolute;left:50%;bottom:0;width:390px;height:372px;margin-left:-195px;overflow:visible}
 .gsahne .cl{position:absolute;left:0;right:0;bottom:-47px;height:44px;background:var(--paper)}
 .gsahne .shut{display:none}.gsahne.kapali .shut{display:block}.gsahne.kapali .acik{display:none}
 .gad{position:absolute;left:0;right:0;top:min(24px,6vw);text-align:center;--h:var(--or);text-shadow:0 7px 0 var(--h),0 -7px 0 var(--h),7px 0 0 var(--h),-7px 0 0 var(--h),5px 5px 0 var(--h),-5px 5px 0 var(--h),5px -5px 0 var(--h),-5px -5px 0 var(--h)}
-.gad h1{display:flex;justify-content:center;align-items:flex-end;font-size:min(78px,19.8vw);line-height:1}
+.gad{transition:top .45s cubic-bezier(.2,.8,.3,1)}.gad h1{display:flex;justify-content:center;align-items:flex-end;font-size:min(78px,19.8vw);line-height:1}
 .gad p{font:400 min(29px,7.4vw)/1 var(--pati);margin-top:min(13px,3.2vw)}
+.auth-screen.bekle .gsahne{height:max(398px,calc(100dvh - 112px))}.bekle .gad{top:calc(100% - 374px)}
 .tabela{flex:none;display:inline-block;font:400 .31em/1 var(--pati);color:var(--ink);background:#fffaf0;border:.15em solid var(--ink);padding:.32em .42em .3em;transform:rotate(-4deg);margin:0 0 .62em .3em;text-shadow:none;clip-path:polygon(0 4%,50% 0,100% 3%,99% 97%,51% 100%,1% 96%)}
 .auth-box{border:0;background:none;width:100%;max-width:390px;padding:36px 20px 30px;display:flex;flex-direction:column;gap:14px}
 .google-btn{min-height:56px;border:0;background:var(--ink);color:var(--paper);font:400 25px/1 var(--pati);display:flex;align-items:center;justify-content:center;gap:12px}.google-btn svg{width:22px;height:22px}
@@ -515,7 +517,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 .social2-grid{grid-template-columns:1fr 1.5fr}.social2-shell{max-width:980px;margin:0 auto}.telpn>svg{max-width:560px}
 .profil{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.boy{height:620px;grid-row:1/9}.profil .rankbar{grid-column:2}.telpn>svg{max-width:none}
 .stat6 b{font-size:30px}
-.auth-screen .gsahne{height:470px}.gad h1{font-size:108px}.gad p{font-size:36px;margin-top:14px}
+.auth-screen .gsahne{height:470px}.auth-screen.bekle .gsahne{height:max(470px,calc(100dvh - 112px))}.auth-screen.bekle .gad{top:calc(100% - 446px)}.gad h1{font-size:108px}.gad p{font-size:36px;margin-top:14px}
 }
 /* hareketler */
 .bl{animation:bl 5.2s infinite}@keyframes bl{0%,94%,100%{transform:none}97%{transform:scaleY(.06)}}
@@ -541,7 +543,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="p-or" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="3.5" cy="3.5" r="2" fill="#d94c08"/></pattern><pattern id="p-co" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="3.5" cy="3.5" r="2" fill="#2c41b4"/></pattern><pattern id="p-ink" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="3.0" cy="3.0" r="1.5" fill="#1a181b"/></pattern><pattern id="p-ink2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="2.5" cy="2.5" r="1" fill="#1a181b66"/></pattern><pattern id="p-sd" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="3.5" cy="3.5" r="1.9" fill="#1a181b88"/></pattern></defs></svg>
 
 <!-- Auth screen (Google / e-posta ile giriş - kayıt) -->
-<div id="authScreen" class="auth-screen">
+<div id="authScreen" class="auth-screen bekle">
   <div class="gsahne" id="authStage" aria-hidden="true">
     <div id="authBack"></div>
     <svg class="k" viewBox="0 0 390 402" id="authCat"></svg>
@@ -549,6 +551,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     <svg class="k acik" viewBox="0 0 390 402" id="authPaws"></svg>
     <div class="gad"><h1>Kıymık<span class="tabela">YKS Takip</span></h1><p>Her gün, biraz daha ileri.</p></div>
   </div>
+  <p class="acilis" role="status">Açılıyor…</p>
+  <script>
+  // Hesap hatırlanana kadar giriş formu gizli durur; bağlantı hiç yanıt vermezse 8 saniyede açılır.
+  setTimeout(function(){ document.getElementById('authScreen').classList.remove('bekle'); }, 8000);
+  </script>
   <div class="auth-box">
     <button type="button" class="google-btn" id="googleSignInBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#f0e9da" stroke-width="3.6" aria-hidden="true"><path d="M20 6.500A9 9 0 1 0 21 12h-9"/></svg>
@@ -5891,17 +5898,28 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     }
   }
 
+  let acilisSayaci = null;
   auth.onAuthStateChanged(async (user) => {
     authErrorLine.textContent = '';
     if(user){
-      authScreen.style.display = 'none';
-      mainApp.style.display = 'block';
+      // Veriler gelene kadar açılış ekranı kalır; uzun sürerse uygulama "Yükleniyor" yazısıyla açılır.
+      authScreen.classList.add('bekle');
+      const uygulamayiAc = () => {
+        clearTimeout(acilisSayaci);
+        if(!auth.currentUser || auth.currentUser.uid !== user.uid) return;
+        authScreen.style.display = 'none';
+        mainApp.style.display = 'block';
+      };
       setStatus('Yükleniyor…');
+      clearTimeout(acilisSayaci);
+      acilisSayaci = setTimeout(uygulamayiAc, 6000);
       try{
         await loadUserData(user.uid);
         setStatus('');
+        uygulamayiAc();
         initAppUI();
       }catch(e){
+        uygulamayiAc();
         setStatus('Veriler yüklenemedi, internet bağlantını kontrol et.', true);
       }
     } else {
@@ -5950,6 +5968,8 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       appInitialized = false;
       document.querySelectorAll('.modal-overlay').forEach(m => { m.style.display = 'none'; });
       mainApp.style.display = 'none';
+      clearTimeout(acilisSayaci);
+      authScreen.classList.remove('bekle');
       authScreen.style.display = 'flex';
       emailAuthForm.reset();
     }
