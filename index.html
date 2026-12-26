@@ -280,7 +280,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 .net2-details-panel{display:none}.net2-details-panel.open{display:block}
 .subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.total-display{margin-top:10px;font-weight:700}.total-display b{font:400 24px var(--pati)}
 .net2-history-item{border-bottom:2.5px solid var(--ink)}
-.net2-history-main{display:flex;align-items:center;gap:10px;min-height:60px}
+.net2-history-main{display:flex;align-items:center;gap:10px;min-height:60px;padding:7px 0}
 .net2-history-main>div:nth-child(2){flex:1;min-width:0}
 .net2-history-net{font-family:var(--pati);font-size:25px;line-height:1}.net2-history-date{font-size:13px}
 .net2-history-main .tag{font:400 18px/1 var(--pati);border:2.5px solid var(--ink);padding:6px 7px;width:50px;text-align:center}
@@ -308,6 +308,9 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 .hbar i,.hbar u{position:absolute;top:0;left:0;height:7px;transition:width .2s,left .2s}.hbar i{background:var(--ink)}
 .hbar u{background:var(--or) radial-gradient(circle,var(--ink) 1px,transparent 1.3px) 0 0/5px 5px}
 .hdf-alt{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px}.hdf-alt p{font-size:13px;color:var(--muted)}.hdf-alt p:empty{display:none}
+.sira-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.sira-panel[hidden]{display:none}.entry-form .sira-panel,.entry-form .field.genis{grid-column:1/-1}
+.entry-form .sira-grid .field:first-child{grid-column:auto}.grafik-ust{display:flex;gap:8px;margin:8px 0}.grafik-ust>*{flex:1 1 0;min-width:0}.grafik-ust select{width:100%;min-height:46px}.yayin-ozet{margin:0 0 8px;font-size:14px;font-weight:700}
+.dnm-net{font:400 52px/1 var(--pati)}.dnm-net small{font-size:22px}.dnm-sat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:2px solid var(--ink);font-size:15px;font-weight:600}.dnm-sat b{font:400 21px/1.1 var(--pati);text-align:right}#denemeBaslik{overflow-wrap:anywhere;line-height:1.05}.net2-history-date{overflow-wrap:anywhere}.dnm-link{border:0;background:none;padding:8px 0 0;font-weight:800;text-decoration:underline;text-underline-offset:3px;color:inherit;font-size:14px}
 .krn-ek{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:0 0 14px;margin-bottom:14px;border-bottom:2px solid var(--ink)}.krn-ek p{flex:1 1 200px;margin:0}
 .krn-sat{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--ink)}.krn-sat b{display:block;overflow-wrap:anywhere;font-size:15px;line-height:1.25}.krn-sat small{display:block;font-size:13px;font-weight:600}.krn-sat strong{font:400 25px/1 var(--pati)}.krn-sat select{grid-column:2/-1;min-height:44px}.krn-sat.var{opacity:.62}
 .hdf-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hdf-x{width:44px;height:44px;border:0;background:none;font-size:21px;margin-right:-8px}
@@ -729,8 +732,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
             <label for="examQuickNet">Toplam net</label>
             <input type="number" id="examQuickNet" step="0.25" placeholder="Örn. 78,25">
           </div>
-          <button type="submit" class="add-btn">Kaydet</button>
-
+          <div class="field genis">
+            <label for="examYayin">Yayın (istersen)</label>
+            <input type="text" id="examYayin" list="yayinListesi" maxlength="60" autocomplete="off" placeholder="Örn. Apotemi">
+            <datalist id="yayinListesi"></datalist>
+          </div>
           <button type="button" class="net2-details-toggle" id="examDetailsToggle" aria-expanded="false">
             <span>Ders netlerini ekle</span>
           </button>
@@ -738,6 +744,9 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
             <div id="subjectFieldsWrap" class="subject-grid"></div>
             <div class="total-display">Ders toplamı: <b id="examTotalDisplay">0.0</b></div>
           </div>
+          <button type="button" class="net2-details-toggle" id="examSiraToggle" aria-expanded="false" aria-controls="examSiraPanel"><span>Sıralama ekle</span></button>
+          <div class="sira-panel" id="examSiraPanel" hidden></div>
+          <button type="submit" class="add-btn">Kaydet</button>
         </form>
       </section>
 
@@ -756,6 +765,14 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
           </div>
           <div id="examSegWrap"></div>
         </div>
+        <div class="grafik-ust" id="grafikUst">
+          <div class="net2-chart-switch" id="examMetricSwitch" role="group" aria-label="Grafikte ne gösterilsin">
+            <button type="button" class="net2-chart-btn active" data-exam-metric="net">Net</button>
+            <button type="button" class="net2-chart-btn" data-exam-metric="yuzde" aria-label="Türkiye geneli yüzdelik">TR %</button>
+          </div>
+          <select id="yayinFiltre" aria-label="Yayına göre göster"></select>
+        </div>
+        <p class="yayin-ozet" id="yayinOzet" hidden></p>
         <div class="net2-chart-surface">
           <div class="net2-chart-scroll" id="examChartWrap"></div>
         </div>
@@ -765,7 +782,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         <div class="net2-section-head">
           <div>
             <h2>Geçmiş denemeler</h2>
-            <p class="sub">Ders netlerini görmek için oka dokun.</p>
+            <p class="sub">Ders netleri, yayın ve sıralama için oka dokun.</p>
           </div>
         </div>
         <div id="examTableWrap"></div>
@@ -1106,6 +1123,12 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     <h3 id="onayBaslik"></h3>
     <p id="onayMetin" style="margin-top:8px;font-weight:600"></p>
     <div class="modal-actions"><button type="button" id="onayVazgec">Vazgeç</button><button type="button" class="add-btn" id="onayTamam"></button></div>
+  </div>
+</div>
+<div id="denemeModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="denemeBaslik">
+  <div class="modal-box" tabindex="-1" style="outline:0">
+    <div class="hdf-mh"><h3 id="denemeBaslik"></h3><button type="button" class="hdf-x" id="denemeKapat" aria-label="Kapat">✕</button></div>
+    <div id="denemeIcerik"></div>
   </div>
 </div>
 <div id="karneModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="karneBaslik">
@@ -1704,6 +1727,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   let studyPeriod = 'month';
   let examPeriod = 'month';
   let examChartMode = 'all';
+  let examMetric = 'net', yayinSecili = '';
   let subjectPeriod = 'month';
   let selectedSubjectKey = null; // "TYT::Türkçe" or "AYT::Matematik"
 
@@ -2883,15 +2907,15 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   function karneEslestir(liste){
     const kalan = examEntries.slice(), gun = d => Date.parse(d) / 864e5;
     const al = kosul => { const i = kalan.findIndex(kosul); return i < 0 ? null : kalan.splice(i, 1)[0]; };
-    liste.forEach(e => { e.durum = al(k => (!e.type || k.type === e.type) && k.date === e.date && Math.abs(k.net - e.net) < .01) ? 'var' : ''; });
+    liste.forEach(e => { const k = al(k => (!e.type || k.type === e.type) && k.date === e.date && Math.abs(k.net - e.net) < .01); e.kayit = k ? k.id : ''; e.durum = !k ? '' : k.yayin || k.ad ? 'var' : 'ad'; });
     liste.forEach(e => { if(e.durum) return; const k = al(k => (!e.type || k.type === e.type) && (k.date === e.date || (Math.abs(k.net - e.net) < .01 && Math.abs(gun(k.date) - gun(e.date)) <= 7))); if(k){ e.durum = 'benzer'; e.benzer = `${fmtDate(k.date)} tarihli ${fmtNetValue(k.net)} netlik kaydına benziyor`; } });
-    liste.forEach(e => { if(e.date > todayStr()) e.durum = 'ileri'; e.sec = !e.durum; });
+    liste.forEach(e => { if(e.date > todayStr()) e.durum = 'ileri'; e.sec = !e.durum || e.durum === 'ad'; });
     return liste;
   }
   function karneDugme(){
     const sec = karneSatirlari.filter(e => e.sec), b = document.getElementById('karneKaydet');
-    const tursuz = sec.some(e => !e.type);
-    b.textContent = tursuz ? 'Önce türü seç' : sec.length ? `${sec.length} denemeyi ekle` : 'Deneme seç';
+    const tursuz = sec.some(e => !e.type && e.durum !== 'ad');
+    b.textContent = tursuz ? 'Önce türü seç' : !sec.length ? 'Deneme seç' : sec.some(e => e.durum === 'ad') ? 'Kaydet' : `${sec.length} denemeyi ekle`;
     b.disabled = !sec.length || tursuz;
   }
   function karneCiz(bekle){
@@ -2905,9 +2929,9 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     document.getElementById('karneListe').innerHTML = karneSatirlari.map((e, i) => `
       <label class="krn-sat${e.durum === 'var' || e.durum === 'ileri' ? ' var' : ''}">
         <input type="checkbox" data-i="${i}"${e.sec ? ' checked' : ''}${e.durum === 'var' || e.durum === 'ileri' ? ' disabled' : ''}>
-        <span><b>${escapeHtml(e.ad)}</b><small>${fmtDate(e.date)}${e.type ? ' · ' + e.type : ''}${e.durum === 'var' ? ' · Zaten kayıtlı' : e.durum === 'ileri' ? ' · Tarihi ileride' : e.durum === 'benzer' ? ' · ' + escapeHtml(e.benzer) : ''}</small></span>
+        <span><b>${escapeHtml(e.ad)}</b><small>${fmtDate(e.date)}${e.type ? ' · ' + e.type : ''}${e.durum === 'var' ? ' · Zaten kayıtlı' : e.durum === 'ad' ? ' · Kayıtlı, adı eklenecek' : e.durum === 'ileri' ? ' · Tarihi ileride' : e.durum === 'benzer' ? ' · ' + escapeHtml(e.benzer) : ''}</small></span>
         <strong>${fmtNetValue(e.net)}</strong>
-        ${e.type || e.durum === 'var' ? '' : `<select data-i="${i}" aria-label="Deneme türü"><option value="">TYT mi, AYT mi?</option><option>TYT</option><option>AYT</option></select>`}
+        ${e.type || e.durum === 'var' || e.durum === 'ad' ? '' : `<select data-i="${i}" aria-label="Deneme türü"><option value="">TYT mi, AYT mi?</option><option>TYT</option><option>AYT</option></select>`}
       </label>`).join('');
     karneDugme();
   }
@@ -2929,25 +2953,28 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     }finally{ btn.disabled = false; btn.textContent = 'Karneden ekle'; }
   }
   function karneKaydet(){
-    const sec = karneSatirlari.filter(e => e.sec && e.type);
+    const sec = karneSatirlari.filter(e => e.sec), adlar = e => ({ ad:e.ad.slice(0, 120), yayin:yayinBul(e.ad).slice(0, 60) });
     if(!sec.length) return;
-    const yeni = sec.map(e => ({ id:uid(), date:e.date, type:e.type, net:e.net, subjects:null }));
+    const yeni = sec.filter(e => e.durum !== 'ad' && e.type).map(e => ({ id:uid(), date:e.date, type:e.type, net:e.net, subjects:null, ...adlar(e) }));
+    const adli = sec.filter(e => e.durum === 'ad' && examEntries.some(k => k.id === e.kayit)).map(e => ({ id:e.kayit, ...adlar(e) }));
     karneKapat();
+    adli.forEach(({ id, ...veri }) => Object.assign(examEntries.find(k => k.id === id), veri));
     examEntries.push(...yeni);
-    examEklendi();
-    setStatus(`${yeni.length} deneme eklendi.`);
+    if(yeni.length) examEklendi(); else renderExam();
+    setStatus([yeni.length ? `${yeni.length} deneme eklendi.` : '', adli.length ? `${adli.length} denemenin adı eklendi.` : ''].filter(Boolean).join(' '));
     if(!currentUid) return;
     const batch = db.batch();
     yeni.forEach(({ id, ...veri }) => batch.set(examCol().doc(id), veri));
+    adli.forEach(({ id, ...veri }) => batch.update(examCol().doc(id), veri));
     batch.commit().catch(() => setStatus('Kaydedilemedi, internet bağlantını kontrol et.', true));
   }
 
-  function addExamEntry(date, type, net, subjects){
+  function addExamEntry(date, type, net, subjects, ek = {}){
     const entryId = uid();
-    examEntries.push({ id: entryId, date, type, net, subjects: subjects || null });
+    examEntries.push({ id: entryId, date, type, net, subjects: subjects || null, ...ek });
     examEklendi();
     if(currentUid){
-      examCol().doc(entryId).set({ date, type, net, subjects: subjects || null })
+      examCol().doc(entryId).set({ date, type, net, subjects: subjects || null, ...ek })
         .catch(()=> setStatus('Kaydedilemedi, internet bağlantını kontrol et.', true));
     }
   }
@@ -3528,20 +3555,21 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     return n * mag;
   }
 
-  function buildChart({ categories, series, yUnit }){
+  // ters: küçük değer iyi demektir (yüzdelik), o yüzden yukarıda durur.
+  function buildChart({ categories, series, yUnit, ters = false, yaz = null }){
     const host = pageWidth(), W = Math.round(window.innerWidth >= 960 ? Math.max(420, host * .46) : Math.max(280, host - 40)), H = Math.round(Math.min(290, W * .74));
     const padL = 34, padR = 20, padT = 26, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB;
     if(categories.length === 0) return emptyStateHtml('Bu dönemde veri yok.');
     const vals = series.flatMap(s => s.points.map(p => p.value));
     if(vals.length === 0) vals.push(0,1);
-    const yMin = Math.min(0, ...vals), yMax = yMin + niceMax(Math.max(...vals) - yMin || 1);
+    const yMin = Math.min(0, ...vals), enCok = Math.max(...vals), yMax = ters ? [.04,.2,.4,1,2,4,8,12,20,40,60,80,100].find(n => n >= enCok) || 100 : yMin + niceMax(enCok - yMin || 1);
     const xPos = i => categories.length === 1 ? padL + plotW/2 : padL + 8 + (plotW-8) * i / (categories.length-1);
-    const yPos = v => padT + plotH - (v - yMin) / (yMax - yMin) * plotH;
-    const f = v => Number(v).toLocaleString('tr-TR',{maximumFractionDigits:2});
+    const yPos = v => ters ? padT + (v - yMin) / (yMax - yMin) * plotH : padT + plotH - (v - yMin) / (yMax - yMin) * plotH;
+    const f = yaz || (v => Number(v).toLocaleString('tr-TR',{maximumFractionDigits:2})), taban = ters ? yMax : yMin;
     let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${series.map(s => s.points.map(p => categories[p.catIndex] + ' ' + f(p.value)).join(', ')).join('; ')}">`;
     for(let i=0;i<=4;i++){
       const v = yMin + (yMax-yMin)*i/4, y = yPos(v);
-      svg += `<line class="grid-line" x1="${padL}" y1="${y}" x2="${W}" y2="${y}"/><text class="axis-label" x="${padL-7}" y="${y+4}" text-anchor="end">${Number(v).toLocaleString('tr-TR',{maximumFractionDigits:1})}</text>`;
+      svg += `<line class="grid-line" x1="${padL}" y1="${y}" x2="${W}" y2="${y}"/><text class="axis-label" x="${padL-7}" y="${y+4}" text-anchor="end">${ters ? '%' : ''}${Number(v).toLocaleString('tr-TR',{maximumFractionDigits:ters && yMax < 1 ? 2 : 1})}</text>`;
     }
     const step = Math.max(1, Math.ceil(categories.length / Math.max(2, Math.floor(plotW/56))));
     categories.forEach((cat,i) => {
@@ -3550,14 +3578,14 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     });
     if(series.length === 1 && series[0].points.length > 1){
       const p = series[0].points;
-      svg += `<path d="M${xPos(p[0].catIndex).toFixed(1)} ${yPos(yMin)}${p.map(q => 'L' + xPos(q.catIndex).toFixed(1) + ' ' + yPos(q.value).toFixed(1)).join('')}L${xPos(p[p.length-1].catIndex).toFixed(1)} ${yPos(yMin)}Z" fill="url(#p-ink2)"/>`;
+      svg += `<path d="M${xPos(p[0].catIndex).toFixed(1)} ${yPos(taban)}${p.map(q => 'L' + xPos(q.catIndex).toFixed(1) + ' ' + yPos(q.value).toFixed(1)).join('')}L${xPos(p[p.length-1].catIndex).toFixed(1)} ${yPos(taban)}Z" fill="url(#p-ink2)"/>`;
     }
     series.forEach(s => {
       if(!s.points.length) return;
       const small = s.points.length > 24;
       svg += `<path class="data-line" d="M${s.points.map(p => xPos(p.catIndex).toFixed(1) + ' ' + yPos(p.value).toFixed(1)).join('L')}" stroke="${s.color}"${small?' style="stroke-width:3.5"':''}/>`;
       s.points.forEach((p,i) => {
-        const x = xPos(p.catIndex), y = yPos(p.value), last = i === s.points.length-1, tip = `onclick="showChartTooltip(event,'${categories[p.catIndex]}','${f(p.value)}${yUnit}')"`;
+        const x = xPos(p.catIndex), y = yPos(p.value), last = i === s.points.length-1, tip = p.id ? `onclick="denemeAc('${kod(p.id)}')"` : `onclick="showChartTooltip(event,'${categories[p.catIndex]}','${f(p.value)}${yUnit}')"`;
         if(!small || last) svg += `<circle class="data-dot" cx="${x}" cy="${y}" r="${last?7.5:4.5}" fill="${last?'#ff6b1f':s.color}"/>`;
         if(last) svg += txt(Math.min(x, W-26), y-14, 21, f(p.value));
         svg += `<circle class="hit-dot" cx="${x}" cy="${y}" r="14" ${tip}/>`;
@@ -3769,19 +3797,31 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       return;
     }
 
-    let filtered = filterByPeriod(examEntries, examPeriod);
+    yayinFiltreCiz();
+    const yayindan = yayinSecili ? examEntries.filter(e => yayinAnahtar(e) === yayinSecili) : examEntries;
+    let filtered = filterByPeriod(yayindan, examPeriod);
     if(examChartMode !== 'all') filtered = filtered.filter(e => e.type === examChartMode);
-    const dates = [...new Set(filtered.map(e => e.date))].sort();
-    const categories = dates.map(fmtDate);
-    const tytPoints = filtered.filter(e => e.type === 'TYT').map(e => ({ catIndex: dates.indexOf(e.date), value:Number(e.net) }));
-    const aytPoints = filtered.filter(e => e.type === 'AYT').map(e => ({ catIndex: dates.indexOf(e.date), value:Number(e.net) }));
+    yayinOzetCiz(filtered);
+    const yuzdeli = examMetric === 'yuzde';
+    if(yuzdeli) filtered = filtered.filter(e => trYuzde(e) !== null);
+    // Aynı gün aynı türden iki deneme varsa üst üste binmesin diye her birine ayrı yer açılır.
+    const yerler = [], noktalar = { TYT:[], AYT:[] };
+    [...new Set(filtered.map(e => e.date))].sort().forEach(d => {
+      const gun = { TYT:[], AYT:[] }, bas = yerler.length;
+      filtered.forEach(e => { if(e.date === d && gun[e.type]) gun[e.type].push(e); });
+      for(let i = 0; i < Math.max(gun.TYT.length, gun.AYT.length); i++) yerler.push(d);
+      ['TYT','AYT'].forEach(t => gun[t].forEach((e, i) => noktalar[t].push({ catIndex:bas + i, value:yuzdeli ? trYuzde(e) : Number(e.net), id:e.id })));
+    });
+    const categories = yerler.map(fmtDate), tytPoints = noktalar.TYT, aytPoints = noktalar.AYT;
     const series = [];
     if(examChartMode === 'all' || examChartMode === 'TYT') series.push({ color:'var(--blue)', points:tytPoints });
     if(examChartMode === 'all' || examChartMode === 'AYT') series.push({ color:'var(--or)', points:aytPoints });
     const legend = examChartMode === 'all'
       ? '<div class="legend"><span><span class="dot" style="background:var(--blue)"></span>TYT</span><span><span class="dot" style="background:var(--or)"></span>AYT</span></div>'
       : `<div class="legend"><span><span class="dot" style="background:${examChartMode === 'TYT' ? 'var(--blue)' : 'var(--or)'}"></span>${examChartMode}</span></div>`;
-    chartWrap.innerHTML = legend + buildChart({ categories, series, yUnit:'' });
+    chartWrap.innerHTML = yuzdeli && !filtered.length
+      ? emptyStateHtml('Yüzdelik için bir denemene Türkiye geneli sıranı ve katılan kişi sayısını ekle.')
+      : legend + buildChart({ categories, series, yUnit:'', ters:yuzdeli, yaz:yuzdeli ? fmtYuzde : null }) + (yuzdeli ? '<p class="filter-note">Çizgi yukarı çıktıkça sıralaman iyileşiyor.</p>' : '');
 
     const prevById = {};
     ['TYT','AYT'].forEach(type => {
@@ -3789,7 +3829,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       arr.forEach((e,i) => { prevById[e.id] = i > 0 ? Number(arr[i-1].net) : null; });
     });
 
-    const rows = examEntries.slice().sort((a,b) => b.date.localeCompare(a.date)).map(e => {
+    const rows = yayindan.slice().sort((a,b) => b.date.localeCompare(a.date)).map(e => {
       const prev = prevById[e.id];
       const diff = prev === null ? null : round2(Number(e.net) - prev);
       const hasDetails = e.subjects && Object.keys(e.subjects).length > 0;
@@ -3799,14 +3839,14 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       return `<div class="net2-history-item" data-exam-row="${e.id}">
         <div class="net2-history-main">
           <span class="tag ${e.type.toLowerCase()}">${e.type}</span>
-          <div><div class="net2-history-net">${fmtNetValue(e.net)} net</div><div class="net2-history-date">${fmtDate(e.date)}</div></div>
+          <div><div class="net2-history-net">${fmtNetValue(e.net)} net</div><div class="net2-history-date">${fmtDate(e.date)}${denemeAdi(e) ? ' · ' + escapeHtml(denemeAdi(e)) : ''}</div></div>
           ${examDeltaHtml(diff)}
           <div class="net2-history-actions">
             <button type="button" class="net2-icon-btn" data-exam-expand="${e.id}" title="Ders netlerini göster" aria-label="Ders netlerini göster"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button>
             <button type="button" class="net2-icon-btn" data-del-exam="${e.id}" title="Sil">✕</button>
           </div>
         </div>
-        <div class="net2-history-breakdown">${detailText}</div>
+        <div class="net2-history-breakdown">${detailText}${siraYazi(e).map(([k,v]) => `<br><b>${k}:</b> ${v}`).join('')}<br><button type="button" class="dnm-link" onclick="denemeDuzenle('${kod(e.id)}')">Yayın ve sıralama ekle ya da değiştir</button></div>
       </div>`;
     }).join('');
     tableWrap.innerHTML = `<div class="net2-history-list">${rows}</div>`;
@@ -3820,6 +3860,95 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     tableWrap.querySelectorAll('[data-del-exam]').forEach(btn => {
       btn.addEventListener('click', () => deleteExamEntry(btn.getAttribute('data-del-exam')));
     });
+  }
+
+  // ---------- Deneme yayını ve sıralaması ----------
+  // Kayda isteğe bağlı alanlar eklenir: ad, yayin, trSira, trKisi, kurumSira, kurumKisi
+  const EK_ALANLAR = ['ad','yayin','trSira','trKisi','kurumSira','kurumKisi'];
+  function ekAlanlar(e){
+    const o = {};
+    EK_ALANLAR.forEach(k => { if(e[k] !== undefined && e[k] !== null && e[k] !== '') o[k] = e[k]; });
+    return o;
+  }
+  const denemeAdi = e => String(e.ad || e.yayin || '');
+  const yayinAnahtar = e => String(e.yayin || '').trim().toLocaleUpperCase('tr-TR');
+  const yayinBul = ad => ad.replace(/\s+(TG|TÜRKİYE GENELİ|TYT|AYT|İLK PROVA|PROVA|DENEME)([\s-].*)?$/i, '').replace(/\s+(TG|TÜRKİYE GENELİ|İLK PROVA|PROVA|DENEME)$/i, '').replace(/\s+\d+$/, '').trim() || ad;
+  function trYuzde(e){
+    const s = Number(e.trSira), k = Number(e.trKisi);
+    return s >= 1 && k >= s ? s / k * 100 : null;
+  }
+  const fmtYuzde = p => '%' + Number(p).toLocaleString('tr-TR', { maximumFractionDigits:p < .1 ? 3 : p < 1 ? 2 : 1 });
+  function siraYazi(e){
+    const say = n => Number(n).toLocaleString('tr-TR');
+    const satir = (s, k) => Number(s) >= 1 ? `${say(s)}.${Number(k) >= 1 ? ` / ${say(k)} kişi` : ''}` : '';
+    const y = trYuzde(e);
+    return [['Türkiye geneli', satir(e.trSira, e.trKisi)], ['Yüzdelik', y === null ? '' : `İlk ${fmtYuzde(y)}`], ['Kurum', satir(e.kurumSira, e.kurumKisi)]].filter(x => x[1]);
+  }
+  function yayinlar(){
+    const m = new Map();
+    examEntries.forEach(e => { const k = yayinAnahtar(e); if(k && !m.has(k)) m.set(k, String(e.yayin).trim()); });
+    return [...m].sort((a,b) => a[1].localeCompare(b[1], 'tr'));
+  }
+  function yayinFiltreCiz(){
+    const liste = yayinlar(), sec = document.getElementById('yayinFiltre');
+    if(!liste.some(([k]) => k === yayinSecili)) yayinSecili = '';
+    sec.style.display = liste.length ? '' : 'none';
+    setHtml(sec, '<option value="">Bütün yayınlar</option>' + liste.map(([k,ad]) => `<option value="${escapeHtml(k)}">${escapeHtml(ad)}</option>`).join(''));
+    sec.value = yayinSecili;
+    setHtml(document.getElementById('yayinListesi'), liste.map(([,ad]) => `<option value="${escapeHtml(ad)}"></option>`).join(''));
+    document.querySelectorAll('[data-exam-metric]').forEach(b => { const a = b.dataset.examMetric === examMetric; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a); });
+  }
+  function yayinOzetCiz(liste){
+    const el = document.getElementById('yayinOzet'), ort = t => { const l = liste.filter(e => e.type === t); return l.length ? `${l.length} ${t}, ortalama ${fmtNetValue(round2(l.reduce((n,e) => n + Number(e.net), 0) / l.length))} net` : ''; };
+    el.hidden = !yayinSecili;
+    el.textContent = yayinSecili ? [ort('TYT'), ort('AYT')].filter(Boolean).join(' · ') || 'Bu dönemde bu yayından deneme yok.' : '';
+  }
+  const siraAlanlari = (p, e = {}) => `<div class="sira-grid">${[['TrSira','Türkiye sıran','trSira','Örn. 1250'],['TrKisi','Katılan kişi','trKisi','Örn. 45000'],['KurumSira','Kurum sıran','kurumSira','Örn. 3'],['KurumKisi','Kurumda katılan','kurumKisi','Örn. 80']].map(([id,ad,k,o]) => `<div class="field"><label for="${p}${id}">${ad}</label><input type="text" inputmode="numeric" maxlength="11" autocomplete="off" id="${p}${id}" placeholder="${o}" value="${Number(e[k]) >= 1 ? Number(e[k]) : ''}"></div>`).join('')}</div>`;
+  // Hata varsa metin, yoksa alanları döndürür.
+  function siraOku(p){
+    const al = id => { const el = document.getElementById(p + id), t = el ? el.value.replace(/[\s.,]/g, '') : ''; return t === '' ? null : /^\d{1,9}$/.test(t) && Number(t) >= 1 ? Number(t) : NaN; };
+    const o = { trSira:al('TrSira'), trKisi:al('TrKisi'), kurumSira:al('KurumSira'), kurumKisi:al('KurumKisi') };
+    if(Object.values(o).some(Number.isNaN)) return 'Sıralamaya yalnızca sayı yaz.';
+    for(const [s,k,ad] of [['trSira','trKisi','Türkiye'],['kurumSira','kurumKisi','Kurum']]){
+      if(o[k] && !o[s]) return `${ad} sıranı da yaz.`;
+      if(o[k] && o[s] > o[k]) return `${ad} sıran, katılan kişi sayısından büyük olamaz.`;
+    }
+    return o;
+  }
+  let acikDeneme = '';
+  const denemeModalAc = () => { const m = document.getElementById('denemeModal'); m.style.display = 'flex'; m.querySelector('.modal-box').focus({ preventScroll:true }); };
+  const denemeKapat = () => { document.getElementById('denemeModal').style.display = 'none'; acikDeneme = ''; };
+  window.denemeAc = function(id){
+    const e = examEntries.find(x => x.id === id);
+    if(!e) return;
+    acikDeneme = id;
+    document.getElementById('denemeBaslik').textContent = denemeAdi(e) || `${e.type} denemesi`;
+    const satir = [['Tarih', `${fmtDate(e.date)} · ${escapeHtml(e.type)}`], ...(e.ad && e.yayin && e.ad !== e.yayin ? [['Yayın', escapeHtml(e.yayin)]] : []), ...siraYazi(e), ...Object.entries(e.subjects || {}).map(([k,v]) => [escapeHtml(k), fmtNetValue(v)])];
+    document.getElementById('denemeIcerik').innerHTML = `<div class="dnm-net">${fmtNetValue(e.net)} <small>net</small></div>${satir.map(([k,v]) => `<div class="dnm-sat"><span>${k}</span><b>${v}</b></div>`).join('')}
+      <div class="modal-actions"><button type="button" class="add-btn" onclick="denemeDuzenle('${kod(id)}')">${siraYazi(e).length || e.yayin ? 'Düzenle' : 'Yayın ve sıralama ekle'}</button></div>`;
+    denemeModalAc();
+  };
+  window.denemeDuzenle = function(id){
+    const e = examEntries.find(x => x.id === id);
+    if(!e) return;
+    acikDeneme = id;
+    document.getElementById('denemeBaslik').textContent = `${e.type} · ${fmtDate(e.date)} · ${fmtNetValue(e.net)} net`;
+    document.getElementById('denemeIcerik').innerHTML = `<form id="denemeForm"><div class="field" style="margin-bottom:10px"><label for="dnmYayin">Yayın</label><input type="text" id="dnmYayin" list="yayinListesi" maxlength="60" autocomplete="off" placeholder="Örn. Apotemi" value="${escapeHtml(e.yayin || '')}"></div>${siraAlanlari('dnm', e)}<p class="sub" id="denemeHata" role="alert" style="margin-top:10px"></p><div class="modal-actions"><button type="button" onclick="denemeAc('${kod(id)}')">Vazgeç</button><button type="submit" class="add-btn">Kaydet</button></div></form>`;
+    document.getElementById('denemeForm').addEventListener('submit', ev => { ev.preventDefault(); denemeKaydet(id); });
+    denemeModalAc();
+  };
+  function denemeKaydet(id){
+    const e = examEntries.find(x => x.id === id), sira = siraOku('dnm');
+    if(!e) return denemeKapat();
+    if(typeof sira === 'string'){ document.getElementById('denemeHata').textContent = sira; return; }
+    const yayin = document.getElementById('dnmYayin').value.trim().slice(0, 60) || null, veri = { yayin, ...sira };
+    // Karneden gelen tam ad, yayın değişince artık doğru olmayabilir.
+    if(e.ad && yayinAnahtar(e) !== yayinAnahtar({ yayin })) veri.ad = null;
+    Object.assign(e, veri);
+    renderExam();
+    denemeAc(id);
+    setStatus('Kaydedildi.');
+    if(currentUid) examCol().doc(id).update(veri).catch(() => setStatus('Kaydedilemedi, internet bağlantını kontrol et.', true));
   }
 
   // ---------- Subject-level chart ----------
@@ -4106,6 +4235,19 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     if(!card.hidden) document.getElementById('examDate').focus({preventScroll:true});
   });
 
+  function siraPaneli(ac){
+    const p = document.getElementById('examSiraPanel'), b = document.getElementById('examSiraToggle');
+    p.innerHTML = ac ? siraAlanlari('exam') + '<p class="sub" style="margin-top:8px">Türkiye sıranı ve katılan kişiyi yazınca yüzdeliğin hesaplanır.</p>' : '';
+    p.hidden = !ac;
+    b.setAttribute('aria-expanded', String(ac));
+    b.firstElementChild.textContent = ac ? 'Sıralamayı kaldır' : 'Sıralama ekle';
+  }
+  document.getElementById('examSiraToggle').addEventListener('click', () => siraPaneli(document.getElementById('examSiraPanel').hidden));
+  document.getElementById('examMetricSwitch').addEventListener('click', ev => { const b = ev.target.closest('[data-exam-metric]'); if(b && b.dataset.examMetric !== examMetric){ examMetric = b.dataset.examMetric; renderExam(); } });
+  document.getElementById('yayinFiltre').addEventListener('change', ev => { yayinSecili = ev.target.value; renderExam(); });
+  document.getElementById('denemeKapat').addEventListener('click', denemeKapat);
+  document.getElementById('denemeModal').addEventListener('keydown', ev => { if(ev.key === 'Escape') denemeKapat(); });
+  document.getElementById('denemeModal').addEventListener('click', ev => { if(ev.target.id === 'denemeModal') denemeKapat(); });
   document.getElementById('karneBtn').addEventListener('click', () => document.getElementById('karneDosya').click());
   document.getElementById('karneDosya').addEventListener('change', ev => { const d = ev.target.files[0]; karneSecildi(d); ev.target.value = ''; });
   document.getElementById('karneListe').addEventListener('change', ev => {
@@ -4175,7 +4317,11 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       total = round2(num(raw));
     }
 
-    addExamEntry(date, type, total, subjects);
+    const sira = siraOku('exam');
+    if(typeof sira === 'string'){ setStatus(sira, true); return; }
+    addExamEntry(date, type, total, subjects, ekAlanlar({ yayin:document.getElementById('examYayin').value.trim().slice(0, 60), ...sira }));
+    document.getElementById('examYayin').value = '';
+    siraPaneli(false);
     document.getElementById('examQuickNet').value = '';
     detailInputs.forEach(inp => inp.value = '');
     updateExamTotal();
@@ -5921,7 +6067,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       oldStudy.docs.forEach(d => batch.delete(d.ref));
       oldExam.docs.forEach(d => batch.delete(d.ref));
       newStudy.forEach(e => batch.set(studyCol().doc(e.id || uid()), { date: e.date, hours: e.hours }));
-      newExam.forEach(e => batch.set(examCol().doc(e.id || uid()), { date: e.date, type: e.type, net: e.net, subjects: e.subjects || null }));
+      newExam.forEach(e => batch.set(examCol().doc(e.id || uid()), { date: e.date, type: e.type, net: e.net, subjects: e.subjects || null, ...ekAlanlar(e) }));
       await batch.commit();
 
       if(payload.profile){
