@@ -437,7 +437,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 .tiles .tile:nth-child(6){grid-column:1/-1}.tiles .tile:nth-child(6)>svg{height:150px}.bottom-social-badge.yeni{top:3px;left:calc(50% + 13px);min-width:14px;width:14px;height:14px;padding:0}.tile .bottom-social-badge.yazi{height:28px;padding:0 9px;font:400 19px/1 var(--pati);background:var(--paper)}
 .sayi{display:grid;gap:14px;padding-bottom:26px}.sayi+.sayi{border-top:3px solid var(--ink);padding-top:22px}.sayi .pn{padding:0;overflow:hidden}.sayi .pn>svg{width:100%;height:auto}
 .sayi time{font-size:13px;font-weight:700;color:var(--muted)}.sayi h2{font-size:33px;margin:3px 0 9px;text-wrap:balance}.sayi p{margin:0;font-size:16px;line-height:1.5;max-width:60ch}
-.sayi h3{font-size:23px;margin:18px 0 2px}.sayi ul{list-style:none;margin:0;padding:0;max-width:62ch}.sayi li b{font-weight:800}.sayi li{padding:10px 0;border-bottom:2px solid var(--ink);line-height:1.4}.sayi li:last-child{border-bottom:0}
+.sayi h3{font-size:23px;margin:18px 0 2px}.sayi ul{list-style:none;margin:0;padding:0;max-width:62ch}.sayi-ust{display:flex;justify-content:space-between;align-items:center;gap:12px}.sayi-ust .wiz-link{margin:-12px 0}#sayiForm{display:grid;gap:12px}#sayiForm textarea{display:block;line-height:1.45;resize:vertical}#sayiForm .sub{margin:5px 0 0}#sayiForm .modal-actions{margin-top:2px}#sayiSilBtn{justify-self:start}#sayiUyari{margin:0;padding:10px 12px;background:var(--or);font-weight:700}#sayiUyari[hidden]{display:none}#sayiKapaklar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpk{padding:0;border:2.5px solid var(--ink);background:var(--paper);overflow:hidden;line-height:0}.kpk.or{background:var(--or)}.kpk.co{background:var(--co)}.kpk.nb{background:var(--nb)}.kpk svg{width:100%;height:auto}.kpk[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}.sayi li b{font-weight:800}.sayi li{padding:10px 0;border-bottom:2px solid var(--ink);line-height:1.4}.sayi li:last-child{border-bottom:0}
 .tile .bottom-social-badge{top:8px;left:auto;right:8px}
 /* pencereler */
 .modal-overlay{position:fixed;inset:0;z-index:110;background:rgba(26,24,27,.74);align-items:center;justify-content:center;padding:14px}
@@ -995,7 +995,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   </div>
 
   <div class="tab-panel" id="tab-yenilikler" style="display:none">
-    <header class="pg"><button type="button" class="back" onclick="switchTab('diger')" aria-label="Diğer menüsüne dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M14 4 6 12l8 8M6 12h15"/></svg></button><h1>Yenilikler</h1></header>
+    <header class="pg"><button type="button" class="back" onclick="switchTab('diger')" aria-label="Diğer menüsüne dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M14 4 6 12l8 8M6 12h15"/></svg></button><h1>Yenilikler</h1><button type="button" class="glass-icon-btn" id="sayiEkleBtn" hidden>Yeni sayı</button></header>
     <div id="sayilarWrap"></div>
   </div>
 
@@ -1130,6 +1130,21 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
         </div>
     <div id="wizSubjects"></div>
     <div class="modal-actions"><button type="button" class="add-btn" data-kapat>Tamam</button></div>
+  </div>
+</div>
+<div id="sayiModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sayiModalBaslik">
+  <div class="modal-box" tabindex="-1" style="outline:0">
+    <div class="hdf-mh"><h3 id="sayiModalBaslik"></h3><button type="button" class="hdf-x" data-kapat aria-label="Kapat">✕</button></div>
+    <form id="sayiForm" novalidate>
+      <div class="field"><label for="sayiAd">Başlık</label><input type="text" id="sayiAd" name="ad" maxlength="60" autocomplete="off"></div>
+      <div class="field"><label for="sayiYazi">Hikâye</label><textarea id="sayiYazi" name="yazi" rows="4" maxlength="500"></textarea></div>
+      <div class="field"><label for="sayiMadde">Bu sayıda</label><textarea id="sayiMadde" name="yeni" rows="7" maxlength="2000" aria-describedby="sayiIpucu"></textarea><p class="sub" id="sayiIpucu">Her satır bir madde. İlk cümlesi kalın görünür.</p></div>
+      <div class="field"><label for="sayiGun">Tarih</label><input type="date" id="sayiGun" name="gun"></div>
+      <div class="field" role="group" aria-labelledby="sayiKapakAd"><label id="sayiKapakAd">Kapak</label><div id="sayiKapaklar"></div></div>
+      <p id="sayiUyari" role="alert" hidden></p>
+      <div class="modal-actions"><button type="button" data-kapat>Vazgeç</button><button type="submit" class="add-btn" id="sayiKaydetBtn">Kaydet</button></div>
+      <button type="button" class="wiz-link" id="sayiSilBtn" hidden></button>
+    </form>
   </div>
 </div>
 <div id="onayModal" class="modal-overlay" style="display:none;z-index:130" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik">
@@ -1460,48 +1475,141 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   }
 
   // ---------- Yenilikler: her güncelleme derginin bir sayısı ----------
-  // Yeni sayı listenin başına yazılır, numarası bir artar. Okundu işareti yalnızca bu cihazda durur.
+  // Aşağıdaki liste ilk hâlidir. Adminin uygulamadan yazdıkları yenilikler/liste belgesinde durur ve
+  // aynı numaralı sayının yerine geçer; belge okunamazsa buradaki yazılar görünür.
+  // Okundu işareti yalnızca bu cihazda durur. Maddede ilk cümle kalın yazılır.
   // Dili: samimi ve kısa. Bir iki cümle hikâye, sonra her madde tek nefeste okunur.
   const SAYILAR = [
-    { no:4, gun:'29 Aralık 2026', ton:'or', ad:'Basıyorsun, bir şey olmuyor',
+    { no:4, gun:'2026-12-29', kapak:'yil', ad:'Basıyorsun, bir şey olmuyor',
       yazi:'Bir arkadaşım Hedef\'te yıla bastı, hiçbir şey olmadı. Meğer kutuların yarısı süsmüş. Artık değil.',
-      yeni:[['Yıl kutuları.', 'Hepsine basılıyor, seçtiğin yıl altında yazıyor.'], ['AYT netin yok mu?', 'Sorun değil, TYT sıralamanı gör.'], ['Yenilikler.', 'Şu an okuduğun yer. Neyi neden değiştirdiğimi burada anlatacağım.']] },
-    { no:3, gun:'27 Aralık 2026', ton:'co', ad:'Denemeleri tek tek yazma',
+      yeni:['Yıl kutuları. Hepsine basılıyor, seçtiğin yıl altında yazıyor.', 'AYT netin yok mu? Sorun değil, TYT sıralamanı gör.', 'Yenilikler. Şu an okuduğun yer. Neyi neden değiştirdiğimi burada anlatacağım.'] },
+    { no:3, gun:'2026-12-27', kapak:'kitap', ad:'Denemeleri tek tek yazma',
       yazi:'On denemeyi elle girmek kimsenin hayali değil. Karneni yükle, gerisini Kıymık halletsin.',
-      yeni:[['Toplu ekleme.', 'Edesis\'in birleştirilmiş karnesini (PDF) seç, denemelerin tek seferde gelsin. Dosya cihazından çıkmıyor.'], ['Yayın ve sıralama.', 'Denemene ekle, Türkiye yüzdeliğini grafikte izle.'], ['Eski denemeler.', 'Dokun, ayrıntısı açılsın.'], ['Şifreni mi unuttun?', 'Giriş ekranından yenile.'], ['Odalar.', 'Yeni adı Sohbet ve Odalar.']] },
-    { no:2, gun:'26 Aralık 2026', ton:'', ad:'Kıymık geldi',
+      yeni:['Toplu ekleme. Edesis\'in birleştirilmiş karnesini (PDF) seç, denemelerin tek seferde gelsin. Dosya cihazından çıkmıyor.', 'Yayın ve sıralama. Denemene ekle, Türkiye yüzdeliğini grafikte izle.', 'Eski denemeler. Dokun, ayrıntısı açılsın.', 'Şifreni mi unuttun? Giriş ekranından yenile.', 'Odalar. Yeni adı Sohbet ve Odalar.'] },
+    { no:2, gun:'2026-12-26', kapak:'kiymik', ad:'Kıymık geldi',
       yazi:'Eski görünüm içime sinmiyordu. Birkaç tasarım denedim, hepsini çöpe attım. Sonra bu kedi geldi, uygulamaya adını verdi.',
-      yeni:[['Yeni görünüm.', 'Her ekran baştan çizildi.'], ['Hedef.', 'Bölümünü seç, 2026 taban sıralamasıyla aranı gör.'], ['Ya bu neti yapsam?', '− ve + ile dene, sıralaman anında değişsin.'], ['Her cihazda.', 'Hedefin artık hesabına kaydediliyor.'], ['Son görülme.', 'Arkadaşının en son ne zaman girdiği profilinde yazıyor.'], ['Mola.', 'Butonlar yerinden kaymayı bıraktı.']] },
-    { no:1, gun:'25 Aralık 2026', ton:'nb', ad:'Göz kararı bitti',
+      yeni:['Yeni görünüm. Her ekran baştan çizildi.', 'Hedef. Bölümünü seç, 2026 taban sıralamasıyla aranı gör.', 'Ya bu neti yapsam? − ve + ile dene, sıralaman anında değişsin.', 'Her cihazda. Hedefin artık hesabına kaydediliyor.', 'Son görülme. Arkadaşının en son ne zaman girdiği profilinde yazıyor.', 'Mola. Butonlar yerinden kaymayı bıraktı.'] },
+    { no:1, gun:'2026-12-25', kapak:'kure', ad:'Göz kararı bitti',
       yazi:'Sıralama Sihirbazı eskiden biraz fal bakıyordu. Artık YÖK Atlas kayıtlarına ve ÖSYM\'nin puan dağılımlarına bakıyor.',
-      yeni:[['Dört yıl yan yana.', 'Aynı netler 2023\'ten 2026\'ya kaçıncı sıra eder, gör.'], ['Diploma notu.', 'Artık hesabın içinde.'], ['Hızlı doldurma.', 'Netlerin son denemenden ya da ortalamandan gelsin.']] }
+      yeni:['Dört yıl yan yana. Aynı netler 2023\'ten 2026\'ya kaçıncı sıra eder, gör.', 'Diploma notu. Artık hesabın içinde.', 'Hızlı doldurma. Netlerin son denemenden ya da ortalamandan gelsin.'] }
   ];
   const KEY_SAYI = 'yks-sayi';
-  let okunanSayi = 0;
+  let okunanSayi = 0, sayiKayit = {}, sayilar = SAYILAR, unsubSayi = null;
   try{ okunanSayi = Number(localStorage.getItem(KEY_SAYI)) || 0; }catch(e){}
-  const sayiYeni = () => okunanSayi < SAYILAR[0].no;
-  // Kapakların çizimi; eski sayıların kapağı değişmesin diye numaraya bağlı
-  const SAYI_CIZIM = {
-    4: () => `<g opacity=".28">${at(ART.burst,236,118,.8)}</g>` + [2026,2025,2024].map((y,i) => inkRect(128 + i*72,150,72,46,i === 1 ? '#fffaf0' : '#f0e9da',y) + txt(164 + i*72,181,25,y)).join('') + at(ART.h_down,236,150,.72) + at(ART.paw,200,150,.9) + at(ART.paw,272,150,.9),
-    3: () => at(catDesk('open'),256,196,.66),
-    2: () => `<circle cx="262" cy="112" r="98" fill="#ff6b1f"/><circle cx="262" cy="112" r="98" fill="url(#p-or)"/><rect y="194" width="366" height="12" fill="#1a181b"/>` + at(ART.id.replace('@T', txt(0,-60,27,'Kıymık','#f0e9da')),262,198,.55),
-    1: () => `<circle cx="262" cy="128" r="92" fill="#ff6b1f"/><circle cx="262" cy="128" r="92" fill="url(#p-or)"/>` + inkStar(166,44,11) + inkStar(344,34,12,1.4) + at(ART.t_ball,136,-8,1.5) + txt(263,138,25,'80.190','#fff')
+  const sayiYeni = () => okunanSayi < sayilar[0].no;
+  // Kapaklar: zemin rengi ve çizim. Kayıtlarda yalnızca kapağın adı durur.
+  const turuncuDaire = (y,r) => `<circle cx="262" cy="${y}" r="${r}" fill="#ff6b1f"/><circle cx="262" cy="${y}" r="${r}" fill="url(#p-or)"/>`, zeminCizgi = '<rect y="194" width="366" height="12" fill="#1a181b"/>';
+  const KAPAKLAR = {
+    mutlu: ['or', 'Mutlu Kıymık', () => at(catPerch('happy'),252,182,.62)],
+    kitap: ['co', 'Kitap okuyan Kıymık', () => at(catDesk('open'),256,196,.66)],
+    kiymik: ['', 'Tabelalı Kıymık', () => turuncuDaire(112,98) + zeminCizgi + at(ART.id.replace('@T', txt(0,-60,27,'Kıymık','#f0e9da')),262,198,.55)],
+    kure: ['nb', 'Kristal küre', () => turuncuDaire(128,92) + inkStar(166,44,11) + inkStar(344,34,12,1.4) + at(ART.t_ball,136,-8,1.5) + txt(263,138,25,'80.190','#fff')],
+    yil: ['or', 'Yıl kutuları', () => `<g opacity=".28">${at(ART.burst,236,118,.8)}</g>` + [2026,2025,2024].map((y,i) => inkRect(128 + i*72,150,72,46,i === 1 ? '#fffaf0' : '#f0e9da',y) + txt(164 + i*72,181,25,y)).join('') + at(ART.h_down,236,150,.72) + at(ART.paw,200,150,.9) + at(ART.paw,272,150,.9)],
+    kursu: ['co', 'Kürsü', () => at(ART.t_pod,146,-10,1.45)],
+    telefon: ['', 'Telefonla konuşanlar', () => at(ART.tel,130,30,.62)],
+    yolda: ['nb', 'Yola çıkan Kıymık', () => turuncuDaire(112,98) + inkStar(150,40,10) + inkStar(346,30,12,1.4) + zeminCizgi + at(ART.back,258,199,.55)]
   };
   function kapak(x){
-    const acik = x.ton === 'co' || x.ton === 'nb', renk = acik ? '#fff' : '#1a181b', nokta = x.ton === 'co' ? 'p-co' : x.ton === 'or' ? 'p-or' : '';
-    return scene('0 0 366 206', (nokta ? `<rect width="366" height="206" fill="url(#${nokta})" opacity=".6"/>` : '') + SAYI_CIZIM[x.no]() + txt(20,42,27,'Sayı',renk,'start') + txt(16,146,122,x.no,renk,'start'));
+    const [ton, , ciz] = KAPAKLAR[x.kapak], renk = ton === 'co' || ton === 'nb' ? '#fff' : '#1a181b', nokta = ton === 'co' ? 'p-co' : ton === 'or' ? 'p-or' : '';
+    return scene('0 0 366 206', (nokta ? `<rect width="366" height="206" fill="url(#${nokta})" opacity=".6"/>` : '') + ciz() + (x.no ? txt(20,42,27,'Sayı',renk,'start') + txt(16,146,x.no > 9 ? 88 : 122,x.no,renk,'start') : ''));
   }
   function dergiler(){
-    const dergi = (don,zemin,cizim,no) => `<g transform="rotate(${don})">${inkRect(-36,-49,72,98,'#fffaf0',no)}${inkRect(-30,-26,60,69,zemin,no+3,2.5)}${txt(-29,-33,14,'Sayı ' + no,'#1a181b','start')}${cizim}</g>`, n = SAYILAR[0].no;
+    const dergi = (don,zemin,cizim,no) => `<g transform="rotate(${don})">${inkRect(-36,-49,72,98,'#fffaf0',no)}${inkRect(-30,-26,60,69,zemin,no+3,2.5)}${txt(-29,-33,14,'Sayı ' + no,'#1a181b','start')}${cizim}</g>`, n = sayilar[0].no;
     return `<g transform="translate(58 78)">${dergi(-11,'#3d56d6',at(ART.h_open,0,31,.19),n-1)}</g><g transform="translate(112 76)">${dergi(6,'#f0e9da',at(ART.h_happy,0,31,.19),n)}</g>`;
   }
+  function madde(m){
+    const b = /^(.+?[.?!:])\s+(.+)$/.exec(m);
+    return b ? `<b>${escapeHtml(b[1])}</b> ${escapeHtml(b[2])}` : escapeHtml(m);
+  }
+  const uzunTarih = iso => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' }); };
   function renderSayilar(){
-    setHtml(document.getElementById('sayilarWrap'), SAYILAR.map(x => `<article class="sayi" aria-label="Sayı ${x.no}"><div class="pn ${x.ton}">${kapak(x)}</div><div><time>${x.gun}</time><h2>${x.ad}</h2><p>${x.yazi}</p><h3>Bu sayıda</h3><ul>${x.yeni.map(([b, y]) => `<li><b>${b}</b> ${y}</li>`).join('')}</ul></div></article>`).join(''));
+    const admin = adminim();
+    document.getElementById('sayiEkleBtn').hidden = !admin;
+    setHtml(document.getElementById('sayilarWrap'), sayilar.map(x => `<article class="sayi" aria-label="Sayı ${x.no}"><div class="pn ${KAPAKLAR[x.kapak][0]}">${kapak(x)}</div><div><div class="sayi-ust"><time datetime="${escapeHtml(x.gun)}">${uzunTarih(x.gun)}</time>${admin ? `<button type="button" class="wiz-link" data-sayi="${x.no}" aria-label="Sayı ${x.no}, düzenle">Düzenle</button>` : ''}</div><h2>${escapeHtml(x.ad)}</h2><p>${escapeHtml(x.yazi)}</p>${x.yeni.length ? `<h3>Bu sayıda</h3><ul>${x.yeni.map(m => `<li>${madde(m)}</li>`).join('')}</ul>` : ''}</div></article>`).join(''));
     if(!sayiYeni()) return;
-    okunanSayi = SAYILAR[0].no;
+    okunanSayi = sayilar[0].no;
     try{ localStorage.setItem(KEY_SAYI, String(okunanSayi)); }catch(e){}
     const b = document.getElementById('icSayiBadge'); if(b) b.hidden = true;
   }
+
+  // Tek belge okunur, bütün sayılar içindedir. Yazmaya yalnızca adminin izni vardır (Firestore kuralları).
+  const sayiBelge = () => db.collection('yenilikler').doc('liste');
+  function sayiTemizle(no, d){
+    if(!d || !Number.isInteger(no) || no < 1 || typeof d.ad !== 'string' || !d.ad.trim()) return null;
+    return { no, ad:d.ad, yazi:String(d.yazi || ''), gun:/^\d{4}-\d\d-\d\d$/.test(d.gun) ? d.gun : '', kapak:Object.hasOwn(KAPAKLAR, d.kapak) ? d.kapak : 'mutlu', yeni:Array.isArray(d.yeni) ? d.yeni.filter(m => typeof m === 'string' && m) : [] };
+  }
+  function sayiKur(kayit){
+    sayiKayit = {};
+    Object.entries(kayit || {}).forEach(([k,d]) => { const x = sayiTemizle(Number(k), d); if(x) sayiKayit[x.no] = x; });
+    sayilar = [...SAYILAR.filter(x => !sayiKayit[x.no]), ...Object.values(sayiKayit)].sort((a,b) => b.no - a.no);
+  }
+  function startSayiSync(){
+    stopSayiSync();
+    const uid = currentUid;
+    unsubSayi = sayiBelge().onSnapshot(snap => {
+      if(uid !== currentUid) return;
+      sayiKur(snap.exists ? snap.data().sayilar : null);
+      if(activeTab === 'yenilikler') renderSayilar();
+      renderTabBar();
+    }, () => {});
+  }
+  function stopSayiSync(){ if(unsubSayi){ unsubSayi(); unsubSayi = null; } sayiKur(null); }
+
+  // Admin: sayı düzenleme ve yeni sayı
+  const sayiModal = document.getElementById('sayiModal'), sayiForm = document.getElementById('sayiForm');
+  let sayiNo = 0, sayiSecKapak = 'mutlu', sayiIlk = '', sayiMesgul = false;
+  const sayiFormOku = () => ({ ad:sayiForm.ad.value.trim(), yazi:sayiForm.yazi.value.trim(), gun:sayiForm.gun.value, kapak:sayiSecKapak, yeni:sayiForm.yeni.value.split('\n').map(m => m.trim()).filter(Boolean) });
+  function sayiKapakCiz(){
+    setHtml(document.getElementById('sayiKapaklar'), Object.entries(KAPAKLAR).map(([k,[ton,ad]]) => `<button type="button" class="kpk ${ton}" data-kapak="${k}" aria-label="${ad}" aria-pressed="${k === sayiSecKapak}">${kapak({ kapak:k })}</button>`).join(''));
+  }
+  function sayiDuzenle(no){
+    if(!adminim()) return;
+    const x = sayilar.find(s => s.no === no), hazir = SAYILAR.some(s => s.no === no);
+    sayiNo = x ? no : 0; sayiSecKapak = x ? x.kapak : 'mutlu';
+    document.getElementById('sayiModalBaslik').textContent = x ? `Sayı ${no}` : `Yeni sayı: ${sayilar[0].no + 1}`;
+    sayiForm.ad.value = x ? x.ad : ''; sayiForm.yazi.value = x ? x.yazi : ''; sayiForm.yeni.value = x ? x.yeni.join('\n') : ''; sayiForm.gun.value = x ? x.gun : todayStr();
+    const sil = document.getElementById('sayiSilBtn');
+    sil.hidden = !x || (hazir && !sayiKayit[no]); sil.textContent = hazir ? 'İlk hâline döndür' : 'Sayıyı sil';
+    document.getElementById('sayiKaydetBtn').textContent = x ? 'Kaydet' : 'Yayınla';
+    sayiUyar(''); sayiKapakCiz(); sayiIlk = JSON.stringify(sayiFormOku());
+    sayiModal.style.display = 'flex'; sayiModal.querySelector('.modal-box').scrollTop = 0; sayiModal.querySelector('.modal-box').focus({ preventScroll:true });
+  }
+  function sayiUyar(yazi){ const u = document.getElementById('sayiUyari'); u.textContent = yazi; u.hidden = !yazi; }
+  async function sayiKapat(){
+    if(sayiMesgul) return;
+    if(JSON.stringify(sayiFormOku()) !== sayiIlk && !await onayla('Kaydetmeden çıkılsın mı?', 'Yazdıkların silinir.', 'Çık')) return;
+    sayiModal.style.display = 'none';
+  }
+  async function sayiYaz(no, veri, bitti){
+    if(!navigator.onLine){ sayiUyar('İnternet yok. Yazdıkların burada duruyor, bağlanınca yeniden dene.'); return; }
+    const dugmeler = [...sayiModal.querySelectorAll('.modal-actions button, #sayiSilBtn')];
+    sayiMesgul = true; dugmeler.forEach(b => { b.disabled = true; }); sayiUyar('');
+    try{
+      await sayiBelge().set({ sayilar:{ [no]:veri } }, { merge:true });
+      sayiModal.style.display = 'none'; setStatus(bitti);
+    }catch(e){
+      sayiUyar(e && e.code === 'permission-denied' ? 'Firebase izin vermedi. Yenilikler kuralı eklenmemiş ya da hesabın admin değil.' : 'Kaydedilemedi. Bağlantını kontrol edip yeniden dene.');
+    }
+    sayiMesgul = false; dugmeler.forEach(b => { b.disabled = false; });
+  }
+  sayiForm.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if(sayiMesgul || !adminim()) return;
+    const v = sayiFormOku();
+    if(!v.ad || !v.yazi || !v.gun){ sayiUyar(!v.ad ? 'Başlık boş kalmasın.' : !v.yazi ? 'Hikâye boş kalmasın.' : 'Tarih seç.'); (!v.ad ? sayiForm.ad : !v.yazi ? sayiForm.yazi : sayiForm.gun).focus(); return; }
+    if(sayiNo) return sayiYaz(sayiNo, v, 'Kaydedildi, herkes yeni hâlini görüyor.');
+    const no = sayilar[0].no + 1;
+    if(await onayla(`Sayı ${no} yayınlansın mı?`, 'Bütün kullanıcılar görecek, menüde yeni işareti çıkacak.', 'Yayınla')) sayiYaz(no, v, `Sayı ${no} yayında.`);
+  });
+  document.getElementById('sayiSilBtn').addEventListener('click', async () => {
+    const hazir = SAYILAR.some(s => s.no === sayiNo), no = sayiNo;
+    if(await onayla(hazir ? 'İlk hâline dönsün mü?' : `Sayı ${no} silinsin mi?`, hazir ? 'Bu sayıda yaptığın değişiklikler silinir.' : 'Kimse göremez, geri getirilemez.', hazir ? 'Döndür' : 'Sil')) sayiYaz(no, firebase.firestore.FieldValue.delete(), hazir ? 'İlk hâline döndü.' : 'Sayı silindi.');
+  });
+  document.getElementById('sayiKapaklar').addEventListener('click', ev => { const b = ev.target.closest('[data-kapak]'); if(!b) return; sayiSecKapak = b.dataset.kapak; document.querySelectorAll('#sayiKapaklar [data-kapak]').forEach(k => k.setAttribute('aria-pressed', String(k === b))); });
+  sayiModal.addEventListener('click', ev => { if(ev.target === sayiModal || ev.target.closest('[data-kapat]')) sayiKapat(); });
+  sayiModal.addEventListener('keydown', ev => { if(ev.key === 'Escape') sayiKapat(); });
+  document.getElementById('sayiEkleBtn').addEventListener('click', () => sayiDuzenle(0));
+  document.getElementById('sayilarWrap').addEventListener('click', ev => { const b = ev.target.closest('[data-sayi]'); if(b) sayiDuzenle(Number(b.dataset.sayi)); });
 
   function drawFixedScenes(){
     const put = (id,html) => { const el = document.getElementById(id); if(el) el.innerHTML = html; };
@@ -5030,6 +5138,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     adminler = new Set(); engelliyim = false;
   }
   function adminCiz(){
+    if(activeTab === 'yenilikler') renderSayilar();
     renderChat(); renderRoomChat(odaMesajlari); renderLeaderboard(); renderRoomsList(allRooms);
     renderActiveRoomMembers(activeRoomMembers); renderSelfProfile2();
     if(currentRoomId && currentRoomData) syncActiveRoomUi(currentRoomData);
@@ -6301,7 +6410,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     renderSubjectChart();
     initWizardDefaults();
     startHedefSync();
-    startAdminSync();
+    startAdminSync(); startSayiSync();
     renderLeaderboard();
     renderChat();
     renderLiveSessions();
@@ -6357,7 +6466,7 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
       if(unsubExam){ unsubExam(); unsubExam = null; }
       if(unsubHedef){ unsubHedef(); unsubHedef = null; }
       hesapHedef = null;
-      stopAdminSync();
+      stopAdminSync(); stopSayiSync();
       if(unsubLeaderboard){ unsubLeaderboard(); unsubLeaderboard = null; }
       if(unsubChat){ unsubChat(); unsubChat = null; }
       if(unsubLiveSessions){ unsubLiveSessions(); unsubLiveSessions = null; }
