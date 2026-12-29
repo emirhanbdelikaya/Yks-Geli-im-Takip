@@ -324,7 +324,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
 .wiz-types{display:flex;border:3px solid var(--ink);margin-bottom:10px}.wiz-types button{flex:1;min-height:46px;border:0;background:none;font:400 21px/1 var(--pati);color:var(--ink)}.wiz-types [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px;border:2.5px solid var(--ink)}
 .years>*{padding:8px 2px 9px 8px;border:0;border-left:2.5px solid var(--ink);background:none;color:var(--ink);text-align:left;min-width:0}.years>:first-child{border-left:0}.years .on,.years [aria-pressed=true]{background:var(--or)}
-.years span,.years small{display:block;font-size:13px;font-weight:700}.years small{font-size:12px;font-weight:600}.years b{font:400 min(25px,6.3vw)/1.1 var(--pati)}
+.years span,.years small{display:block;font-size:13px;font-weight:700}.years small{font-size:12px;font-weight:600}.years b{font:400 min(25px,var(--yb,6.3vw))/1.1 var(--pati)}
 .wiz-p{font-size:14px;font-weight:700;margin-top:11px}
 .wiz-form.pn{padding-top:12px}.wiz-fill{margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}.wiz-fill label,.wiz-note{grid-column:1/-1}.wiz-note:empty{display:none}
 .wiz-options{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-bottom:16px;align-items:end}
@@ -4082,23 +4082,24 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
     const wrap = document.getElementById('targetResultWrap');
     if(!wrap) return;
     const t = hedefTrack(), b = hedef.bolum && hedef.bolum.t === t ? hedef.bolum : null;
-    const hesap = hedefHesap || {}, y = hesap.alan && hesap.alan[hedefYil], ben = y ? (y.yerRank === null ? y.hamRank : y.yerRank) : null, yil = WIZ_YEARS[hedefYil], tam = !!(y && y.yerRank !== null);
+    // AYT neti yoksa sahnede TYT sıralaması durur; hedefle kıyas yalnızca alan sıralamasıyla yapılır.
+    const hesap = hedefHesap || {}, sadeceTyt = !hesap.alan && !!hesap.tyt, y = (hesap.alan || hesap.tyt || [])[hedefYil], ben = y ? (y.yerRank === null ? y.hamRank : y.yerRank) : null, yil = WIZ_YEARS[hedefYil], tam = !!(y && y.yerRank !== null);
     // Sahne: hedef varsa ilan, yoksa kristal küre
-    const kure = ART.wiz + txt(183,264,13,yil + ' ' + TRACK_NAMES[t],'#fff','middle','Manrope') + txt(183,308,ben && fmtIntTR(ben).length > 7 ? 36 : 43,ben ? fmtIntTR(ben) : '?','#fff') + txt(183,333,13,'Hedefini seç','#fff','middle','Manrope');
+    const kure = ART.wiz + txt(183,264,13,yil + ' ' + (sadeceTyt ? 'TYT' : TRACK_NAMES[t]),'#fff','middle','Manrope') + txt(183,308,ben && fmtIntTR(ben).length > 7 ? 36 : 43,ben ? fmtIntTR(ben) : '?','#fff') + txt(183,333,13,'Hedefini seç','#fff','middle','Manrope');
     const sahne = b
       ? `<button type="button" class="pn co street" data-sec aria-label="Hedefin ${escapeHtml(b.uni + ' ' + b.ad)}, taban sıralaması ${fmtIntTR(b.sira)}. Değiştir">${goalStreet(b,'288 8 366 384')}${b.uni.length > 27 || kisaBolum(b.ad).length > 22 ? `<span class="cap uzun"><b>${escapeHtml(b.uni.replace(/ Üniversitesi$/,''))}</b> ${escapeHtml(kisaBolum(b.ad))} <u>Değiştir</u></span>` : '<span class="cap">Hedefi değiştir</span>'}</button>`
       : `<button type="button" class="pn or street kure" data-sec aria-label="Hedefini seç">${scene('0 0 366 398', kure, 'class="bg" preserveAspectRatio="xMidYMax meet" style="overflow:visible"')}</button>`;
-    const fark = b && tam && hedefYil === 0 ? ben - b.sira : null; // taban 2026'nın, başka yılla çıkarma yapılmaz
-    const sol = `<span class="k">${!ben ? 'Sıralaman' : yil + (tam ? ' sıralaman' : ' ham sıralaman')}</span><span class="n${ben > 99999 ? ' dar' : ''}">${ben ? fmtIntTR(ben) : '—'}</span><span class="d">${ben ? (tam ? 'Diploma notun ' + String(hedef.diploma).replace('.',',') : '<u>Diploma notunu ekle</u>') : escapeHtml(hesap.hata || aytAdi(t) + ' netlerini gir')}</span>`;
+    const fark = b && tam && !sadeceTyt && hedefYil === 0 ? ben - b.sira : null; // taban 2026'nın, başka yılla çıkarma yapılmaz
+    const sol = `<span class="k">${!ben ? 'Sıralaman' : yil + (sadeceTyt ? ' TYT' : '') + (tam ? ' sıralaman' : ' ham sıralaman')}</span><span class="n${ben > 99999 ? ' dar' : ''}">${ben ? fmtIntTR(ben) : '—'}</span><span class="d">${sadeceTyt ? `<u>${aytAdi(t)} netlerini gir</u>` : ben ? (tam ? 'Diploma notun ' + String(hedef.diploma).replace('.',',') : '<u>Diploma notunu ekle</u>') : escapeHtml(hesap.hata || aytAdi(t) + ' netlerini gir')}</span>`;
     const sag = b
       ? `<span class="k">Hedefin, 2026</span><span class="n${b.sira > 99999 ? ' dar' : ''}">${fmtIntTR(b.sira)}</span><span class="d">${fark === null ? 'Taban sıralaması' : fark > 0 ? fmtIntTR(wizRoundRank(fark)) + ' kişi önünde' : 'Geçen yıl girerdin'}</span>`
       : `<span class="k">Hedefin</span><span class="n">?</span><span class="d"><u>Bölüm seç</u></span>`;
     setHtml(wrap, `${sahne}<div class="pair"><button type="button" class="sl a" data-net><span class="in">${sol}</span></button><button type="button" class="sl b" data-sec><span class="in" style="--f:${fark !== null && fark <= 0 ? 'var(--co)' : 'var(--or)'}${fark !== null && fark <= 0 ? ';color:#fff' : ''}">${sag}</span></button></div>`);
     renderHedefRows(b, t);
-    const strip = (rows,rank,score,sec) => `<div class="years">${rows.map((r,i) => { const ic = `<span>${r.year}</span><b>${fmtIntTR(r[rank])}</b><small>${wizFmtScore(r[score])} puan</small>`; return sec ? `<button type="button" data-yil="${i}" aria-pressed="${i===hedefYil}">${ic}</button>` : `<div${i===hedefYil ? ' class="on"' : ''}>${ic}</div>`; }).join('')}</div>`;
+    const strip = (rows,rank,score) => { const en = Math.max(...rows.map(r => fmtIntTR(r[rank]).length)); return `<div class="years" style="--yb:${en > 7 ? 4.1 : en > 6 ? 5.2 : 6.3}vw">${rows.map((r,i) => `<button type="button" data-yil="${i}" aria-pressed="${i===hedefYil}"><span>${r.year}</span><b>${fmtIntTR(r[rank])}</b><small>${wizFmtScore(r[score])} puan</small></button>`).join('')}</div>`; };
     const rank = tam ? ['yerRank','yer'] : ['hamRank','ham'], tytTam = hesap.tyt && hesap.tyt[0].yerRank !== null;
     setHtml(document.getElementById('hedefYearsBody'), hesap.tyt
-      ? (hesap.alan ? `<p class="wiz-p">${TRACK_NAMES[t]}, aynı netlerle dört yıl${tam ? '' : ' (OBP hariç)'}</p>${strip(hesap.alan,...rank,true)}<p class="sub">Bir yıla dokun, üstteki sıralaman o yıla göre gözüksün.</p>` : '') + `<p class="wiz-p">TYT, aynı netlerle dört yıl${tytTam ? '' : ' (OBP hariç)'}</p>${strip(hesap.tyt,...(tytTam ? ['yerRank','yer'] : ['hamRank','ham']))}`
+      ? (hesap.alan ? `<p class="wiz-p">${TRACK_NAMES[t]}, aynı netlerle dört yıl${tam ? '' : ' (OBP hariç)'}</p>${strip(hesap.alan,...rank)}` : '') + `<p class="wiz-p">TYT, aynı netlerle dört yıl${tytTam ? '' : ' (OBP hariç)'}</p>${strip(hesap.tyt,...(tytTam ? ['yerRank','yer'] : ['hamRank','ham']))}<p class="sub" role="status">${hedefYil ? `<b>${yil} seçildi.</b> Üstteki ${sadeceTyt ? 'TYT ' : ''}sıralaman artık ${fmtIntTR(ben)}.` : `Bir yıla dokun, üstteki ${sadeceTyt ? 'TYT ' : ''}sıralaman o yıla göre gözüksün.`}</p>`
       : `<p class="wiz-p">${escapeHtml(hesap.aciklama || '')}</p>`);
   }
 
@@ -4207,9 +4208,10 @@ body[data-tab=calisma] .side{border-right:3px solid var(--paper)}
   document.getElementById('hedefYearsBody').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-yil]');
     if(!btn) return;
+    const seritNo = [...ev.currentTarget.querySelectorAll('.years')].indexOf(btn.parentElement);
     hedefYil = Number(btn.dataset.yil);
     renderTargetResult();
-    document.querySelector(`#hedefYearsBody [data-yil="${hedefYil}"]`)?.focus({ preventScroll:true });
+    ev.currentTarget.querySelectorAll('.years')[seritNo]?.children[hedefYil]?.focus({ preventScroll:true });
   });
   document.getElementById('hedefSeg').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-sinav]');
